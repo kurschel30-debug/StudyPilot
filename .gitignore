@@ -2,3 +2,5 @@
 .env
 .netlify/
 node_modules/
+.wrangler/
+.dev.vars
