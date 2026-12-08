@@ -7,6 +7,7 @@ const MAX_TEXT = 160_000;        // characters of notes per request
 const MAX_IMAGES = 3;
 const RATE = { limit: 20, windowMs: 10 * 60 * 1000 }; // per visitor IP, best effort
 const hits = new Map();
+const FALLBACK_MODELS = ["gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash"]; // all on Google's free tier
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -52,19 +53,33 @@ export default async (request, context) => {
     generationConfig: { maxOutputTokens: 4096 },
   };
 
-  let res;
-  try {
-    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify(payload),
-    });
-  } catch {
-    return json({ error: "Couldn't reach Gemini. Try again in a moment." }, 502);
+  // Try the main model, retry briefly when Google is busy, then fall back to other free models.
+  const models = [...new Set([model, ...FALLBACK_MODELS])];
+  let res, data = {};
+  outer: for (const m of models) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify(payload),
+        });
+      } catch {
+        res = null; data = {};
+        continue;
+      }
+      data = await res.json().catch(() => ({}));
+      if (res.ok) break outer;
+      const busy = res.status === 503 || res.status === 500;
+      if (busy && attempt === 0) { await new Promise((r) => setTimeout(r, 1200)); continue; }
+      if (busy || res.status === 404) continue outer;   // try the next model
+      break outer;                                       // key/quota/request problems: stop
+    }
   }
-  const data = await res.json().catch(() => ({}));
+  if (!res) return json({ error: "Couldn't reach Gemini. Try again in a moment." }, 502);
   if (!res.ok) {
     if (res.status === 429) return json({ error: "The free AI quota is used up for now. Try again later." }, 429);
+    if (res.status === 503 || res.status === 500) return json({ error: "Google's free AI servers are very busy right now. Try again in a minute." }, 503);
     console.log("Gemini error", res.status, data?.error?.message);
     const detail = String(data?.error?.message || "").replace(/AIza[\w-]{20,}|AQ\.[\w.-]{10,}/g, "[key]").slice(0, 300);
     const hint = res.status === 400 || res.status === 401 || res.status === 403
