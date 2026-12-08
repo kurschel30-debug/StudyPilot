@@ -67,7 +67,10 @@ export async function onRequest({ request, env }) {
   if (!res.ok) {
     if (res.status === 429) return json({ error: "The free AI quota is used up for now. Try again later." }, 429);
     console.log("Gemini error", res.status, data?.error?.message);
-    return json({ error: "The AI service had a problem. Try again in a moment." }, 502);
+    const detail = String(data?.error?.message || "").replace(/AIza[\w-]{20,}|AQ\.[\w.-]{10,}/g, "[key]").slice(0, 300);
+    const hint = res.status === 400 || res.status === 401 || res.status === 403
+      ? " Check that GEMINI_API_KEY is a valid key from aistudio.google.com/apikey." : "";
+    return json({ error: `Gemini error ${res.status}: ${detail || "no details"}.${hint}` }, 502);
   }
   const cand = data?.candidates?.[0];
   if (!cand) return json({ error: data?.promptFeedback?.blockReason ? "Gemini declined this request." : "Gemini returned no answer. Try again." }, 502);
