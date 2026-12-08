@@ -34,7 +34,10 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;color:i
 .pill.on{background:#54d6a018;color:#7ce4b9}.pill.on:before{background:#54d6a0}
 .link-btn{background:transparent;color:#a99cff;font-size:11px;font-weight:700;padding:0}
 .resp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;white-space:normal}
-.resp-head button{background:#ffffff0c;border-radius:7px;padding:4px 9px;font-size:11px;color:#cdd8eb}
+.resp-head button{background:#ffffff10;border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:12px;font-weight:700;color:#e3e8f5}.resp-head button:hover{border-color:#8b7cff80}
+.notes-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.copy-btn{background:#ffffff0c;border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;color:#cdd8eb}.copy-btn:hover{border-color:#8b7cff80;color:#fff}
+#study .prompt#studyPrompt{min-height:260px!important}
 .resp-body h4{margin:10px 0 2px;font-size:13px;color:#fff}.resp-note{color:#9fb0c9;font-size:11px;border-left:2px solid #ffb86b;padding-left:8px;margin-bottom:10px;white-space:normal}
 .primary:disabled{opacity:.6;cursor:wait}
 /* ---- Planner ---- */
@@ -102,9 +105,9 @@ input[type=date],input[type=time]{color-scheme:dark}
 
 <section class="view" id="study">
 <div class="grid">
- <div class="card" style="grid-column:span 7"><div class="section-head"><div><h2>Study studio</h2><p class="sub" style="font-size:12px;margin-top:4px">Turn confusing topics into clear next steps.</p></div><span class="tag">AI WORKSPACE</span></div>
+ <div class="card" style="grid-column:span 12"><div class="section-head"><div><h2>Study studio</h2><p class="sub" style="font-size:12px;margin-top:4px">Turn confusing topics into clear next steps.</p></div><span class="tag">AI WORKSPACE</span></div>
  <div class="assistant-box"><div class="spark">✧</div><h3>Your study copilot</h3><p>Paste notes, drop in files, or both. Then tell StudyPilot exactly what you want.</p>
- <label class="field-label" for="studyPrompt">Your notes &amp; materials</label>
+ <div class="notes-head"><label class="field-label" for="studyPrompt" style="margin:0">Your notes &amp; materials</label><button type="button" class="copy-btn" id="copyNotesBtn" onclick="copyNotes()">⧉ Copy notes</button></div>
  <div class="notes-wrap" id="notesWrap">
   <textarea class="prompt" id="studyPrompt" style="min-height:145px" placeholder="Paste class notes here, or drag files onto this box..."></textarea>
   <div class="dropzone"><div class="dz-ico">⇪</div><div><strong>Drag &amp; drop files here</strong><small>PDF, DOCX, TXT, MD, or images (PNG, JPG, WEBP) · up to 15 MB each</small></div><button type="button" class="secondary" onclick="document.getElementById('fileInput').click()">Browse files</button></div>
@@ -123,11 +126,6 @@ input[type=date],input[type=time]{color-scheme:dark}
  <div class="ai-status" id="aiStatus"></div>
  <button class="primary" style="width:100%" id="studyGo" onclick="runStudy()">✦ Generate study help</button><div class="response" id="studyResponse"></div></div>
  </div>
- <div class="card" style="grid-column:span 5"><div class="section-head"><h2>Study smarter</h2></div><div class="task-list">
- <div class="task"><span class="tag">01</span><div class="task-info"><strong>Active recall</strong><small>Try remembering before checking notes.</small></div></div>
- <div class="task"><span class="tag orange">02</span><div class="task-info"><strong>Short focus blocks</strong><small>Work in manageable sessions.</small></div></div>
- <div class="task"><span class="tag green">03</span><div class="task-info"><strong>Space it out</strong><small>Revisit material over multiple days.</small></div></div>
- </div><div style="margin-top:18px;padding:14px;border-radius:12px;background:#ffffff06"><strong style="font-size:13px">Quick tip</strong><p class="sub" style="font-size:12px;margin:5px 0 0">A useful study session ends with a quick check: what can you explain without looking?</p></div></div>
 </div>
 </section>
 
@@ -349,6 +347,10 @@ function saveKey(){const p=$("apiProvider").value,k=$("apiKey").value.trim();
 function clearKey(){store.set("studypilot_ai_provider","");store.set("studypilot_ai_key","");closeAI();renderAIStatus();toast(builtIn?"Key removed. Using StudyPilot's built-in AI.":"Key removed. Using offline mode.")}
 $("apiProvider").addEventListener("change",fillAIForm);
 
+async function copyText(text,okMsg){try{await navigator.clipboard.writeText(text);toast(okMsg)}catch(e){const t=document.createElement("textarea");t.value=text;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}t.remove();toast(ok?okMsg:"Couldn't copy. Select the text instead.")}}
+function copyNotes(){const text=composeMaterial($("studyPrompt").value,files.filter(f=>f.status==="ready"));
+ if(!text.trim()){toast("No notes to copy yet. Paste notes or add a file.");return}
+ copyText(text,`Copied ${wc(text).toLocaleString()} words of notes.`)}
 function composeMaterial(notes,fs){const parts=[];if(notes.trim())parts.push(notes.trim());fs.filter(f=>f.text).forEach(f=>parts.push(`--- From ${f.name}${f.kind==="image"?" (text read from image)":""} ---\n${f.text}`));return parts.join("\n\n")}
 function upcomingSummary(){return tasks.filter(t=>!t.done).sort(byWhen).slice(0,15).map(t=>`- ${t.title} (${t.subject}) — ${t.date?fmtDay(t.date)+" "+(t.date):"no date"}${t.time?" at "+fmtTime(t.time):""}`).join("\n")||"(no open tasks)"}
 
@@ -410,8 +412,8 @@ function md(s){return esc(s).split("\n").map(l=>{let m;if((m=l.match(/^#{1,4}\s+
 function showResponse(out,text,source,note){out.style.display="block";
  if(text===null){out.innerHTML=`<div class="resp-head"><span class="tag">${esc(source)}</span></div>`;return}
  const tagCls=source==="Error"?"orange":source==="Offline"?"":"green";
- out.innerHTML=`<div class="resp-head"><span class="tag ${tagCls}">${source==="Offline"?"OFFLINE MODE":esc(source.toUpperCase())}</span>${source==="Error"?"":'<button type="button">Copy</button>'}</div>${note?`<div class="resp-note">${note}</div>`:""}<div class="resp-body">${md(text)}</div>`;
- const cb=out.querySelector(".resp-head button");if(cb)cb.onclick=()=>{navigator.clipboard?.writeText(text).then(()=>toast("Copied."),()=>toast("Couldn't copy. Select the text instead."))};
+ out.innerHTML=`<div class="resp-head"><span class="tag ${tagCls}">${source==="Offline"?"OFFLINE MODE":esc(source.toUpperCase())}</span>${source==="Error"?"":'<button type="button">⧉ Copy</button>'}</div>${note?`<div class="resp-note">${note}</div>`:""}<div class="resp-body">${md(text)}</div>`;
+ const cb=out.querySelector(".resp-head button");if(cb)cb.onclick=()=>copyText(text,"Copied to clipboard.");
  out.scrollIntoView({behavior:"smooth",block:"nearest"})}
 
 /* ---------- On-device study tools (no AI): extractive text analysis ---------- */
