@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StudyPilot — Your semester, under control</title>
+<style>
+:root{--bg:#090d18;--panel:#111827;--panel2:#151f31;--line:rgba(255,255,255,.08);--muted:#93a0b7;--text:#f4f7ff;--purple:#8b7cff;--cyan:#56d7e8;--green:#54d6a0;--orange:#ffb86b;--pink:#f28bc8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -10%,rgba(109,92,255,.18),transparent 36%),radial-gradient(ellipse at 90% 10%,rgba(49,190,207,.10),transparent 30%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;color:inherit}.app{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:100vh}.sidebar{border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column;gap:26px;background:rgba(8,12,23,.72);position:sticky;top:0;height:100vh}.brand{display:flex;align-items:center;gap:11px;padding:0 10px}.logo{width:37px;height:37px;border-radius:12px;background:linear-gradient(135deg,#8b7cff,#50d5e5);display:grid;place-items:center;font-weight:900;color:#09111e;box-shadow:0 8px 25px #7166ff45}.brand strong{font-size:18px;letter-spacing:-.5px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:-3px}.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#69758d;padding:0 12px;margin-bottom:7px}.nav{display:grid;gap:5px}.nav button{background:transparent;text-align:left;padding:11px 12px;border-radius:11px;color:#9ba8be;display:flex;gap:12px;align-items:center}.nav button.active,.nav button:hover{background:linear-gradient(90deg,#8174ff24,#8174ff08);color:#fff}.nav .ico{width:19px;text-align:center;font-size:16px}.side-bottom{margin-top:auto}.upgrade{padding:15px;border-radius:16px;background:linear-gradient(145deg,#282452,#172b3b);border:1px solid #8d7cff35}.upgrade strong{font-size:13px}.upgrade p{font-size:12px;color:#b2bad0;margin:6px 0 12px}.upgrade button{background:#a99cff;color:#111328;border-radius:9px;padding:8px 12px;font-weight:750;font-size:12px;width:100%}.profile{display:flex;align-items:center;gap:10px;padding:14px 8px 0}.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#ffc98a,#f28bc8);display:grid;place-items:center;color:#29192b;font-weight:800}.profile small{display:block;color:var(--muted);font-size:11px}.main{padding:30px clamp(18px,4vw,54px) 55px;max-width:1500px;width:100%;margin:auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:30px}.eyebrow{color:#a99cff;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}.topbar h1{font-size:clamp(25px,3vw,34px);letter-spacing:-1.2px;margin:4px 0}.sub{color:var(--muted);margin:0}.top-actions{display:flex;gap:9px;align-items:center}.icon-btn,.secondary{background:#151d2d;border:1px solid var(--line);border-radius:11px;padding:10px 13px;color:#dce4f7}.primary{background:linear-gradient(110deg,#8d7cff,#5ccfe0);color:#09111e;border-radius:11px;padding:11px 15px;font-weight:800;box-shadow:0 8px 25px #7166ff30}.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}.card{background:linear-gradient(145deg,rgba(20,29,46,.96),rgba(15,23,38,.96));border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:0 12px 35px rgba(0,0,0,.12);min-width:0}.stat{grid-column:span 3;position:relative;overflow:hidden}.stat:after{content:"";position:absolute;width:100px;height:100px;border-radius:50%;right:-35px;top:-45px;background:var(--glow);filter:blur(2px);opacity:.14}.stat-label{font-size:12px;color:var(--muted)}.stat-value{font-size:29px;font-weight:800;letter-spacing:-1px;margin:8px 0 1px}.stat-foot{font-size:11px;color:#9eabc1}.stat-icon{float:right;font-size:19px;background:#ffffff0b;border-radius:10px;padding:7px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}.section-head h2{font-size:16px;margin:0;letter-spacing:-.3px}.section-head button{background:transparent;color:#a99cff;font-size:12px;font-weight:700}.focus{grid-column:span 7}.tasks{grid-column:span 5}.focus-banner{border-radius:14px;padding:17px;background:linear-gradient(110deg,#30295d,#17384b);display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:15px}.focus-banner strong{font-size:15px}.focus-banner p{margin:3px 0 0;color:#c3c8e2;font-size:12px}.focus-banner button{background:#d8d3ff;color:#17142e;padding:9px 12px;border-radius:9px;font-weight:800;font-size:12px;white-space:nowrap}.progress-row{display:flex;justify-content:space-between;font-size:12px;color:#b6c1d4;margin:10px 0 7px}.bar{height:7px;border-radius:9px;background:#283348;overflow:hidden}.bar span{height:100%;display:block;border-radius:9px;background:linear-gradient(90deg,#8b7cff,#58d5e5)}.task-list{display:grid;gap:8px}.task{display:flex;align-items:center;gap:10px;padding:10px;border-radius:11px;background:#ffffff05;border:1px solid transparent}.task:hover{border-color:var(--line);background:#ffffff08}.check{appearance:none;width:18px;height:18px;border:1.5px solid #65728c;border-radius:6px;flex:none;cursor:pointer;position:relative}.check:checked{background:#6ed6b0;border-color:#6ed6b0}.check:checked:after{content:"✓";position:absolute;color:#0c1c1a;font-weight:900;left:3px;top:-1px}.task-info{flex:1;min-width:0}.task-info strong{display:block;font-size:12px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.task-info small{color:var(--muted);font-size:10px}.tag{font-size:10px;padding:4px 7px;border-radius:7px;background:#8274ff20;color:#bcb2ff;white-space:nowrap}.tag.orange{background:#ffb86b18;color:#ffc58b}.tag.green{background:#54d6a018;color:#7ce4b9}.lower{grid-column:span 7}.assistant{grid-column:span 5}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.day{padding:10px 4px;border-radius:11px;background:#ffffff05;text-align:center;min-height:88px}.day small{color:var(--muted);font-size:10px}.day strong{display:block;font-size:16px;margin:4px 0}.dot{width:5px;height:5px;background:#8b7cff;border-radius:50%;display:inline-block;margin:2px}.day.today{background:#8274ff20;border:1px solid #8b7cff60}.day.today strong{color:#c2baff}.schedule{display:grid;gap:9px;margin-top:14px}.event{display:flex;gap:12px;align-items:center;padding:10px;border-left:2px solid #8b7cff;background:#ffffff05;border-radius:0 10px 10px 0}.event.cyan{border-color:var(--cyan)}.event.green{border-color:var(--green)}.event time{font-size:10px;color:var(--muted);width:65px}.event strong{font-size:12px}.event small{display:block;color:var(--muted);font-size:10px}.assistant-box{background:linear-gradient(145deg,#211e43,#142b3a);border:1px solid #8b7cff35;border-radius:14px;padding:15px}.assistant-box .spark{font-size:20px}.assistant-box h3{font-size:15px;margin:7px 0 4px}.assistant-box p{font-size:12px;color:#bac5da;margin:0 0 13px}.prompt{width:100%;min-height:75px;resize:vertical;background:#0b1220;border:1px solid #ffffff16;border-radius:11px;color:white;padding:11px;outline:none;font-size:12px}.prompt:focus,input:focus,select:focus{border-color:#9387ff}.assistant-actions{display:flex;gap:8px;margin-top:9px}.assistant-actions button{flex:1}.response{margin-top:12px;padding:12px;border-radius:10px;background:#0a1422;border:1px solid #ffffff12;color:#cdd8eb;font-size:12px;white-space:pre-wrap;display:none}.view{display:none}.view.active{display:block}.modal-backdrop{position:fixed;inset:0;background:#02050bcc;display:none;place-items:center;padding:18px;z-index:10}.modal-backdrop.show{display:grid}.modal{width:min(460px,100%);background:#131d2e;border:1px solid #ffffff18;border-radius:18px;padding:22px;box-shadow:0 25px 90px #0009}.modal h2{margin:0 0 5px}.modal p{margin:0 0 17px;color:var(--muted);font-size:12px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:11px;color:#aebbd0}.field input,.field select{width:100%;background:#0b1220;border:1px solid #ffffff17;border-radius:9px;padding:10px;color:white;outline:none}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.empty{color:var(--muted);font-size:12px;padding:12px;text-align:center}.mobile-menu{display:none}
+@media(max-width:950px){.app{grid-template-columns:75px minmax(0,1fr)}.sidebar{padding:22px 10px;align-items:center}.brand{padding:0}.brand div:last-child,.nav-label,.nav button span:not(.ico),.upgrade,.profile div:last-child{display:none}.nav{width:100%}.nav button{justify-content:center;padding:12px 5px}.profile{padding:10px 0}.stat{grid-column:span 6}.focus,.tasks,.lower,.assistant{grid-column:span 12}}
+@media(max-width:600px){.app{display:block}.sidebar{position:fixed;z-index:5;top:auto;bottom:0;height:65px;width:100%;border-right:0;border-top:1px solid var(--line);padding:7px 12px;background:#0b1120f5;display:block}.brand,.side-bottom{display:none}.nav{display:flex;justify-content:space-around}.nav button{display:grid;gap:1px;font-size:9px;padding:5px 8px}.nav button span:not(.ico){display:block!important;font-size:9px}.nav .ico{font-size:17px}.main{padding:23px 15px 90px}.topbar{align-items:flex-start}.top-actions .secondary{display:none}.topbar h1{font-size:26px}.stat{grid-column:span 6;padding:14px}.stat-value{font-size:24px}.card{padding:15px}.focus-banner{align-items:flex-start;flex-direction:column}.focus-banner button{width:100%}.week{gap:4px}.day{min-height:76px}.day small{font-size:9px}.day strong{font-size:14px}.assistant-actions{flex-direction:column}.top-actions .icon-btn{padding:9px}}
+/* ---- Study studio: uploads + custom prompt ---- */
+.field-label{font-size:11px;color:#aebbd0;display:block;margin-bottom:6px}
+.notes-wrap{position:relative}
+.dropzone{border:1.5px dashed #8b7cff70;border-radius:12px;padding:13px 14px;display:flex;align-items:center;gap:12px;background:#8b7cff0a;margin-top:10px;transition:border-color .15s,background .15s}
+.dropzone .dz-ico{width:36px;height:36px;border-radius:10px;background:#8b7cff22;display:grid;place-items:center;font-size:17px;flex:none;color:#c9c1ff}
+.dropzone strong{font-size:12px;display:block}.dropzone small{color:var(--muted);font-size:11px}
+.dropzone .secondary{margin-left:auto;padding:8px 12px;font-size:12px;white-space:nowrap}
+.notes-wrap.dragging .prompt,.notes-wrap.dragging .dropzone{border-color:var(--cyan);background:#56d7e812}
+.drop-overlay{position:absolute;inset:0;border-radius:12px;border:2px dashed var(--cyan);background:#0b1220e8;display:none;place-items:center;font-weight:800;color:#bff3fa;z-index:2;pointer-events:none}
+.notes-wrap.dragging .drop-overlay{display:grid}
+.file-list{display:grid;gap:7px;margin-top:10px}.file-list:empty{display:none}
+.file-chip{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:10px;background:#0b1220;border:1px solid #ffffff12;font-size:12px}
+.file-chip .ftype{font-size:9px;font-weight:800;letter-spacing:.5px;padding:4px 6px;border-radius:6px;background:#56d7e81c;color:#9eeaf4;flex:none;margin-top:1px}
+.finfo{flex:1;min-width:0}.fname{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:650}
+.fmeta{display:block;color:var(--muted);font-size:10px}.fmeta.err{color:#ff9b9b}.fmeta.ok{color:#7ce4b9}
+.fprev summary{cursor:pointer;color:#a99cff;font-size:10px;margin-top:3px}.fprev pre{white-space:pre-wrap;max-height:140px;overflow:auto;font:11px/1.45 ui-monospace,Menlo,monospace;color:#b9c4d8;background:#ffffff06;padding:8px;border-radius:8px;margin:6px 0 0}
+.file-chip .x{background:transparent;color:#93a0b7;font-size:16px;padding:0 4px;line-height:1}.file-chip .x:hover{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.chip{background:#ffffff08;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:11px;color:#c9d2e6}.chip:hover{border-color:#8b7cff80;color:#fff}
+.prompt.instruction{min-height:64px}
+.ai-status{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);margin:4px 0 10px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:750;background:#ffffff0a;color:#c3cbdc}.pill:before{content:"";width:6px;height:6px;border-radius:50%;background:#93a0b7}
+.pill.on{background:#54d6a018;color:#7ce4b9}.pill.on:before{background:#54d6a0}
+.link-btn{background:transparent;color:#a99cff;font-size:11px;font-weight:700;padding:0}
+.resp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;white-space:normal}
+.resp-head button{background:#ffffff0c;border-radius:7px;padding:4px 9px;font-size:11px;color:#cdd8eb}
+.resp-body h4{margin:10px 0 2px;font-size:13px;color:#fff}.resp-note{color:#9fb0c9;font-size:11px;border-left:2px solid #ffb86b;padding-left:8px;margin-bottom:10px;white-space:normal}
+.primary:disabled{opacity:.6;cursor:wait}
+/* ---- Planner ---- */
+.planner-nav{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.planner-nav .range{font-size:13px;font-weight:700;flex:1;min-width:140px}
+.planner-nav .secondary{padding:7px 11px;font-size:12px}
+button.day{border:1px solid transparent;color:inherit;cursor:pointer;font:inherit;width:100%;transition:background .15s,border-color .15s}
+button.day:hover{background:#ffffff0c}
+button.day:focus-visible{outline:2px solid #a99cff;outline-offset:2px}
+.day.selected{background:linear-gradient(160deg,#8b7cff45,#56d7e81f);border-color:#a99cff;box-shadow:0 6px 20px #7166ff30}
+.day.selected strong{color:#fff}
+.day .dot.done{background:var(--green)}
+.day-head{display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:10px;flex-wrap:wrap}
+.day-head h3{margin:0;font-size:15px;letter-spacing:-.2px}.day-head small{color:var(--muted);font-size:11px}
+.event .check{margin:0}.event .task-info strong{font-size:12px}.event.done .task-info strong{text-decoration:line-through;color:#8190a8}
+.edit-btn{background:transparent;color:#7f8ba3;font-size:14px;padding:2px 6px;border-radius:7px;flex:none}.edit-btn:hover{color:#fff;background:#ffffff0d}
+.when{color:#c2baff}
+/* ---- Modals ---- */
+.modal{max-height:calc(100vh - 36px);overflow:auto}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field-row .field{margin:6px 0}
+.tz-note{font-size:10px;color:#7c879d;margin:2px 0 0}
+input[type=date],input[type=time]{color-scheme:dark}
+.danger{background:#ff6b6b14;color:#ff9b9b;border:1px solid #ff6b6b33;border-radius:11px;padding:10px 13px;margin-right:auto}
+@media(max-width:950px){#study .card{grid-column:span 12!important}}
+@media(max-width:600px){.dropzone{flex-wrap:wrap}.dropzone .secondary{margin-left:0;width:100%}.event time{width:54px}.planner-nav .range{order:-1;flex-basis:100%}.day .dot{margin:1px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">S</div><div><strong>StudyPilot</strong><small>Make your next move count</small></div></div>
+  <div><div class="nav-label">Workspace</div><nav class="nav">
+    <button class="active" data-view="overview"><span class="ico">⌂</span><span>Overview</span></button>
+    <button data-view="planner"><span class="ico">▦</span><span>My planner</span></button>
+    <button data-view="study"><span class="ico">✧</span><span>Study studio</span></button>
+    <button data-view="tasks"><span class="ico">☑</span><span>Tasks & goals</span></button>
+  </nav></div>
+  <div class="side-bottom"><div class="upgrade"><strong>Unlock your focus</strong><p>Get more AI study tools and smarter planning with Plus.</p><button onclick="toast('Premium plans will be available when billing is connected.')">Explore Plus ↗</button></div><div class="profile"><div class="avatar">S</div><div><strong style="font-size:12px">Student account</strong><small>Free plan</small></div></div></div>
+</aside>
+<main class="main">
+<header class="topbar"><div><div class="eyebrow" id="dateLabel">YOUR SPACE · YOUR PACE</div><h1 id="greeting">Let's make today count.</h1><p class="sub">A little progress adds up. Here's your day at a glance.</p></div><div class="top-actions"><button class="icon-btn" title="Notifications" onclick="toast('You’re all caught up!')">♧</button><button class="secondary" onclick="openModal()">＋ Add task</button><button class="primary" onclick="go('study')">✦ Study with AI</button></div></header>
+
+<section class="view active" id="overview">
+<div class="grid">
+  <div class="card stat" style="--glow:#8b7cff"><span class="stat-icon">✦</span><div class="stat-label">Tasks completed</div><div class="stat-value" id="completedStat">3</div><div class="stat-foot">Keep your momentum going</div></div>
+  <div class="card stat" style="--glow:#56d7e8"><span class="stat-icon">◷</span><div class="stat-label">Focus time this week</div><div class="stat-value">4.5h</div><div class="stat-foot">Your time is adding up</div></div>
+  <div class="card stat" style="--glow:#54d6a0"><span class="stat-icon">◎</span><div class="stat-label">Study streak</div><div class="stat-value">4 days</div><div class="stat-foot">Consistency over perfection</div></div>
+  <div class="card stat" style="--glow:#ffb86b"><span class="stat-icon">↗</span><div class="stat-label">Upcoming deadlines</div><div class="stat-value" id="deadlineStat">3</div><div class="stat-foot">You're getting ahead</div></div>
+  <div class="card focus">
+    <div class="section-head"><h2>Your focus for today</h2><button onclick="go('planner')">Open planner ↗</button></div>
+    <div class="focus-banner"><div><strong>Small steps. Big semester energy.</strong><p>Pick one priority and give it your attention.</p></div><button onclick="go('tasks')">View my tasks →</button></div>
+    <div class="progress-row"><span>Today's task progress</span><strong id="progressText">2 of 5 done</strong></div><div class="bar"><span id="progressBar" style="width:40%"></span></div>
+    <div style="display:flex;justify-content:space-between;margin-top:17px"><span style="font-size:12px;color:var(--muted)">Your next best move</span><span class="tag green">Suggested</span></div>
+    <div style="font-size:14px;font-weight:750;margin-top:5px" id="nextMove">Review biology notes for 20 minutes</div>
+  </div>
+  <div class="card tasks"><div class="section-head"><h2>Up next</h2><button onclick="go('tasks')">All tasks ↗</button></div><div class="task-list" id="overviewTasks"></div></div>
+  <div class="card lower"><div class="section-head"><h2>This week</h2><button onclick="go('planner')">Full calendar ↗</button></div><div class="week" id="weekStrip"></div><div class="schedule" id="todaySchedule"></div></div>
+  <div class="card assistant"><div class="section-head"><h2>Ask your AI copilot</h2><span class="tag">BETA</span></div><div class="assistant-box"><div class="spark">✧</div><h3>What are we figuring out today?</h3><p>Plan your week, break down an assignment, or get a concept explained.</p><textarea class="prompt" id="quickPrompt" placeholder="e.g. Help me plan my study time for a biology test on Friday..."></textarea><div class="assistant-actions"><button class="primary" onclick="askAI('quickPrompt','quickResponse')">Generate plan ↗</button><button class="secondary" onclick="go('study')">Study studio</button></div><div class="response" id="quickResponse"></div></div></div>
+</div>
+</section>
+
+<section class="view" id="planner">
+<div class="grid"><div class="card" style="grid-column:span 12"><div class="section-head"><div><h2>My planner</h2><p class="sub" style="font-size:12px;margin-top:4px">Make room for what matters. Adjust the week as you go.</p></div><button onclick="openModal()">＋ Add task</button></div><div class="planner-nav"><button class="secondary" onclick="shiftWeek(-1)" aria-label="Previous week">‹ Prev</button><span class="range" id="weekRange"></span><button class="secondary" onclick="jumpToday()">Today</button><button class="secondary" onclick="shiftWeek(1)" aria-label="Next week">Next ›</button></div><div class="week" id="plannerWeek"></div><div class="day-head"><div><h3 id="dayTitle"></h3><small id="daySub"></small></div><button class="secondary" style="padding:8px 12px;font-size:12px" onclick="openModal({date:selectedDay})">＋ Add to this day</button></div><div class="schedule" id="plannerDay"></div></div></div>
+</section>
+
+<section class="view" id="study">
+<div class="grid">
+ <div class="card" style="grid-column:span 7"><div class="section-head"><div><h2>Study studio</h2><p class="sub" style="font-size:12px;margin-top:4px">Turn confusing topics into clear next steps.</p></div><span class="tag">AI WORKSPACE</span></div>
+ <div class="assistant-box"><div class="spark">✧</div><h3>Your study copilot</h3><p>Paste notes, drop in files, or both. Then tell StudyPilot exactly what you want.</p>
+ <label class="field-label" for="studyPrompt">Your notes &amp; materials</label>
+ <div class="notes-wrap" id="notesWrap">
+  <textarea class="prompt" id="studyPrompt" style="min-height:145px" placeholder="Paste class notes here, or drag files onto this box..."></textarea>
+  <div class="dropzone"><div class="dz-ico">⇪</div><div><strong>Drag &amp; drop files here</strong><small>PDF, DOCX, TXT, MD, or images (PNG, JPG, WEBP) · up to 15 MB each</small></div><button type="button" class="secondary" onclick="document.getElementById('fileInput').click()">Browse files</button></div>
+  <div class="drop-overlay">Drop to add to your notes</div>
+  <input type="file" id="fileInput" multiple hidden accept=".pdf,.docx,.txt,.md,.csv,.png,.jpg,.jpeg,.webp,.gif,application/pdf,text/plain,image/*,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+ </div>
+ <div class="file-list" id="fileList"></div>
+ <div class="field"><label for="studyInstruction">What do you want to make?</label><textarea class="prompt instruction" id="studyInstruction" placeholder="Tell StudyPilot what you'd like to create..."></textarea>
+  <div class="chips" id="promptChips">
+   <button type="button" class="chip">Make a detailed study guide from these notes.</button>
+   <button type="button" class="chip">Create 20 multiple-choice questions.</button>
+   <button type="button" class="chip">Explain this topic like I'm in 9th grade.</button>
+   <button type="button" class="chip">Turn these notes into flashcards.</button>
+   <button type="button" class="chip">Give me a short summary of the most important information.</button>
+  </div></div>
+ <div class="ai-status" id="aiStatus"></div>
+ <button class="primary" style="width:100%" id="studyGo" onclick="runStudy()">✦ Generate study help</button><div class="response" id="studyResponse"></div></div>
+ </div>
+ <div class="card" style="grid-column:span 5"><div class="section-head"><h2>Study smarter</h2></div><div class="task-list">
+ <div class="task"><span class="tag">01</span><div class="task-info"><strong>Active recall</strong><small>Try remembering before checking notes.</small></div></div>
+ <div class="task"><span class="tag orange">02</span><div class="task-info"><strong>Short focus blocks</strong><small>Work in manageable sessions.</small></div></div>
+ <div class="task"><span class="tag green">03</span><div class="task-info"><strong>Space it out</strong><small>Revisit material over multiple days.</small></div></div>
+ </div><div style="margin-top:18px;padding:14px;border-radius:12px;background:#ffffff06"><strong style="font-size:13px">Quick tip</strong><p class="sub" style="font-size:12px;margin:5px 0 0">A useful study session ends with a quick check: what can you explain without looking?</p></div></div>
+</div>
+</section>
+
+<section class="view" id="tasks">
+<div class="grid"><div class="card" style="grid-column:span 12"><div class="section-head"><div><h2>Tasks & goals</h2><p class="sub" style="font-size:12px;margin-top:4px">Get it out of your head and into your plan.</p></div><button onclick="openModal()">＋ Add task</button></div><div class="task-list" id="allTasks"></div></div></div>
+</section>
+</main>
+</div>
+<div class="modal-backdrop" id="modal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><h2 id="modalTitle">Add a task</h2><p id="modalSub">Give your next step a name. You can change it later.</p><div class="field"><label for="taskName">Task name</label><input id="taskName" placeholder="e.g. Finish history outline"/></div><div class="field"><label for="taskSubject">Subject / category</label><select id="taskSubject"><option>School</option><option>Biology</option><option>Math</option><option>History</option><option>Personal</option><option>Other</option></select></div><div class="field-row"><div class="field"><label for="taskDue">Date</label><input id="taskDue" type="date"/></div><div class="field"><label for="taskTime">Time</label><input id="taskTime" type="time"/></div></div><p class="tz-note" id="tzNote"></p><div class="modal-actions"><button class="danger" id="deleteTaskBtn" onclick="deleteTask()" hidden>Delete</button><button class="secondary" onclick="closeModal()">Cancel</button><button class="primary" id="saveTaskBtn" onclick="saveTask()">Add task</button></div></div></div>
+<div class="modal-backdrop" id="aiModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="aiTitle"><h2 id="aiTitle">Connect AI</h2><p>StudyPilot can use Google Gemini (free tier available) or Anthropic's Claude to write explanations, study guides, and questions from your material.</p><div class="resp-note" id="aiBuiltInNote" hidden style="border-color:#54d6a0">This site already has AI built in, so you don't need a key. Add your own only if you want to use your own quota or a different model.</div><div class="field"><label for="apiProvider">Provider</label><select id="apiProvider"><option value="gemini">Google Gemini (free tier)</option><option value="claude">Anthropic Claude (paid)</option></select></div><div class="field"><label for="apiKey" id="apiKeyLabel">API key</label><input id="apiKey" type="password" autocomplete="off"/><p class="tz-note" id="apiKeyHelp"></p></div><div class="field"><label for="apiModel">Model</label><input id="apiModel"/></div><p class="tz-note">Your key is stored only in this browser and sent straight to the provider. Fine for personal use, but never paste your key into a copy of the site you share. Shared copies should use the built-in server setup instead.</p><div class="modal-actions"><button class="danger" onclick="clearKey()">Remove key</button><button class="secondary" onclick="closeAI()">Cancel</button><button class="primary" onclick="saveKey()">Save</button></div></div></div>
+<script>
+/* ================= Helpers: local date & time (device time zone) ================= */
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; // local, never UTC
+const parseYmd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const todayStr=()=>ymd(new Date());
+const nowHM=()=>{const d=new Date();return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const startOfWeek=d=>addDays(d,-((d.getDay()+6)%7)); // Monday-start week
+const TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return ""}})();
+function fmtTime(hm){if(!hm)return "";const[h,m]=hm.split(":").map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
+function fmtDay(s){if(!s)return "No date";const n=new Date();if(s===ymd(n))return "Today";if(s===ymd(addDays(n,1)))return "Tomorrow";if(s===ymd(addDays(n,-1)))return "Yesterday";const d=parseYmd(s),o={weekday:"short",month:"short",day:"numeric"};if(d.getFullYear()!==n.getFullYear())o.year="numeric";return d.toLocaleDateString([],o)}
+function longDay(s){return parseYmd(s).toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"})}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const sortKey=t=>(t.date||"9999-12-31")+" "+(t.time||"99:99");
+const byWhen=(a,b)=>sortKey(a).localeCompare(sortKey(b));
+
+/* ================= Task store (single source of truth) ================= */
+const KEY="studypilot_tasks_v2";
+function seed(){const t=new Date(),d=n=>ymd(addDays(t,n));return[
+ {id:1,title:"Review biology notes",subject:"Biology",date:d(0),time:"15:30",done:false,tag:"Study"},
+ {id:2,title:"Finish math problem set",subject:"Math",date:d(0),time:"16:15",done:false,tag:"Homework"},
+ {id:3,title:"Outline history essay",subject:"History",date:d(1),time:"19:00",done:false,tag:"Priority"},
+ {id:4,title:"Organize class notes",subject:"School",date:d(-1),time:"20:00",done:true,tag:"Quick win"},
+ {id:5,title:"Prepare for biology quiz",subject:"Biology",date:d(3),time:"18:00",done:false,tag:"Study"}]}
+// Converts tasks saved by the previous version (free-text "due" like "Today", "Thursday", "Dec 9")
+function migrate(old){const base=new Date(),names=["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
+ return old.map(t=>{if("date" in t)return t;let date=null;const due=String(t.due||"").trim(),low=due.toLowerCase();
+  if(low==="today")date=ymd(base);else if(low==="tomorrow")date=ymd(addDays(base,1));
+  else if(names.includes(low))date=ymd(addDays(base,(names.indexOf(low)-base.getDay()+7)%7));
+  else if(due&&low!=="no date"){const p=new Date(`${due} ${base.getFullYear()}`);if(!isNaN(p))date=ymd(p)}
+  const{due:_d,...rest}=t;return{...rest,date,time:t.time||""}})}
+function loadTasks(){try{const v2=JSON.parse(localStorage.getItem(KEY)||"null");if(Array.isArray(v2))return v2;
+ const v1=JSON.parse(localStorage.getItem("studypilot_tasks")||"null");if(Array.isArray(v1))return migrate(v1)}catch(e){}return seed()}
+let tasks=loadTasks();
+let selectedDay=todayStr();
+let editingId=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(tasks))}catch(e){toast("Couldn't save. Browser storage is full or blocked.")}render()}
+
+/* ================= Rendering ================= */
+const SUBJECT_COLOR={Math:"cyan",Personal:"green"};
+function tagFor(t){const overdue=!t.done&&t.date&&t.date<todayStr();
+ if(t.done)return '<span class="tag green">Done</span>';
+ if(overdue)return '<span class="tag orange">Overdue</span>';
+ return `<span class="tag ${t.tag==="Priority"?"orange":""}">${esc(t.tag||"Task")}</span>`}
+const checkbox=t=>`<input class="check" type="checkbox" ${t.done?"checked":""} onchange="toggleTask(${t.id})" aria-label="Mark ${esc(t.title)} ${t.done?"not done":"done"}">`;
+const editBtn=t=>`<button class="edit-btn" onclick="editTask(${t.id})" aria-label="Edit ${esc(t.title)}" title="Edit">✎</button>`;
+function taskRow(t){const when=`${fmtDay(t.date)}${t.time?" · "+fmtTime(t.time):""}`;
+ return `<div class="task">${checkbox(t)}<div class="task-info"><strong style="${t.done?"text-decoration:line-through;color:#8190a8":""}">${esc(t.title)}</strong><small>${esc(t.subject)} · <span class="when">${esc(when)}</span></small></div>${tagFor(t)}${editBtn(t)}</div>`}
+function eventRow(t){return `<div class="event ${t.done?"green done":SUBJECT_COLOR[t.subject]||""}"><time>${t.time?esc(fmtTime(t.time)):"Any time"}</time>${checkbox(t)}<div class="task-info"><strong>${esc(t.title)}</strong><small>${esc(t.subject)} · ${esc(t.tag||"Task")}</small></div>${tagFor(t)}${editBtn(t)}</div>`}
+const WD=["MON","TUE","WED","THU","FRI","SAT","SUN"];
+function weekHTML(start,isPlanner){const t=todayStr();return WD.map((w,i)=>{const d=addDays(start,i),s=ymd(d),list=tasks.filter(x=>x.date===s),open=list.filter(x=>!x.done).length,done=list.length-open;
+ const dots='<span class="dot"></span>'.repeat(Math.min(open,3))+'<span class="dot done"></span>'.repeat(Math.min(done,Math.max(0,3-open)));
+ const sel=isPlanner&&s===selectedDay;
+ return `<button type="button" class="day${s===t?" today":""}${sel?" selected":""}" data-date="${s}" aria-pressed="${sel}" aria-label="${esc(longDay(s))}, ${list.length} task${list.length===1?"":"s"}"><small>${w}</small><strong>${d.getDate()}</strong>${dots||'<span class="dot" style="opacity:0"></span>'}</button>`}).join("")}
+function render(){
+ const t=todayStr(),pending=tasks.filter(x=>!x.done).sort(byWhen),done=tasks.filter(x=>x.done).length;
+ $("completedStat").textContent=done;
+ $("deadlineStat").textContent=pending.filter(x=>x.date&&x.date>=t).length;
+ const today=tasks.filter(x=>x.date===t),td=today.filter(x=>x.done).length;
+ $("progressText").textContent=today.length?`${td} of ${today.length} done`:"Nothing scheduled today";
+ $("progressBar").style.width=(today.length?td/today.length*100:0)+"%";
+ const next=pending.find(x=>!x.date||x.date>=t)||pending[0];
+ $("nextMove").textContent=next?`${next.title}${next.date?" · "+fmtDay(next.date):""}${next.time?" at "+fmtTime(next.time):""}`:"You're all caught up. Nice work!";
+ $("overviewTasks").innerHTML=pending.length?pending.slice(0,4).map(taskRow).join(""):'<div class="empty">All caught up. Enjoy the breathing room.</div>';
+ const all=[...pending,...tasks.filter(x=>x.done).sort(byWhen)];
+ $("allTasks").innerHTML=all.length?all.map(taskRow).join(""):'<div class="empty">No tasks yet. Add your first one.</div>';
+ // Overview: this week + today's schedule
+ $("weekStrip").innerHTML=weekHTML(startOfWeek(new Date()),false);
+ const todays=today.sort(byWhen);
+ $("todaySchedule").innerHTML=todays.length?todays.slice(0,4).map(eventRow).join("")+(todays.length>4?`<button class="link-btn" onclick="selectDay('${t}');go('planner')">+${todays.length-4} more today</button>`:""):'<div class="empty">Nothing scheduled today. <button class="link-btn" onclick="openModal()">Add a task</button></div>';
+ renderPlanner();
+}
+function renderPlanner(){
+ const start=startOfWeek(parseYmd(selectedDay)),end=addDays(start,6);
+ const sameMonth=start.getMonth()===end.getMonth();
+ const md=d=>d.toLocaleDateString([],{month:"short",day:"numeric"});
+ $("weekRange").textContent=`${md(start)} – ${sameMonth?end.getDate():md(end)}, ${end.getFullYear()}`;
+ $("plannerWeek").innerHTML=weekHTML(start,true);
+ const list=tasks.filter(x=>x.date===selectedDay).sort(byWhen),open=list.filter(x=>!x.done).length;
+ $("dayTitle").textContent=(selectedDay===todayStr()?"Today · ":"")+longDay(selectedDay);
+ $("daySub").textContent=list.length?`${list.length} task${list.length===1?"":"s"} · ${open} left`:"Nothing planned yet";
+ $("plannerDay").innerHTML=list.length?list.map(eventRow).join(""):`<div class="empty">A free day. <button class="link-btn" onclick="openModal({date:selectedDay})">Plan something</button></div>`;
+}
+function selectDay(s){selectedDay=s;renderPlanner()}
+function shiftWeek(n){selectDay(ymd(addDays(parseYmd(selectedDay),7*n)))}
+function jumpToday(){selectDay(todayStr())}
+$("plannerWeek").addEventListener("click",e=>{const b=e.target.closest(".day");if(b)selectDay(b.dataset.date)});
+$("weekStrip").addEventListener("click",e=>{const b=e.target.closest(".day");if(b){selectDay(b.dataset.date);go("planner")}});
+
+/* ================= Task actions ================= */
+function toggleTask(id){const t=tasks.find(x=>x.id===id);if(t)t.done=!t.done;save()}
+function openModal(opts={}){
+ editingId=null;$("modalTitle").textContent="Add a task";$("modalSub").textContent="Give your next step a name. You can change it later.";
+ $("saveTaskBtn").textContent="Add task";$("deleteTaskBtn").hidden=true;
+ $("taskName").value="";$("taskSubject").selectedIndex=0;
+ $("taskDue").value=opts.date||($("planner").classList.contains("active")?selectedDay:todayStr());
+ $("taskTime").value=nowHM(); // current local time on this device
+ showModal("modal");$("taskName").focus()}
+function editTask(id){const t=tasks.find(x=>x.id===id);if(!t)return;openModal();editingId=id;
+ $("modalTitle").textContent="Edit task";$("modalSub").textContent="Changes show up everywhere this task appears.";
+ $("saveTaskBtn").textContent="Save changes";$("deleteTaskBtn").hidden=false;
+ $("taskName").value=t.title;const sel=$("taskSubject");if(![...sel.options].some(o=>o.value===t.subject))sel.add(new Option(t.subject));sel.value=t.subject;
+ $("taskDue").value=t.date||"";$("taskTime").value=t.time||""}
+function closeModal(){hideModal("modal")}
+function saveTask(){const name=$("taskName").value.trim();if(!name){toast("Add a task name first.");$("taskName").focus();return}
+ const data={title:name,subject:$("taskSubject").value,date:$("taskDue").value||null,time:$("taskTime").value||""};
+ if(editingId){Object.assign(tasks.find(x=>x.id===editingId),data);toast("Task updated.")}
+ else{tasks.unshift({id:Date.now(),...data,done:false,tag:"New"});toast(`Added${data.date?" for "+fmtDay(data.date):""}${data.time?" at "+fmtTime(data.time):""}.`)}
+ if(data.date)selectedDay=data.date;
+ closeModal();save()}
+const addTask=saveTask; // keeps the original function name working
+function deleteTask(){if(!editingId)return;tasks=tasks.filter(x=>x.id!==editingId);closeModal();save();toast("Task deleted.")}
+$("taskName").addEventListener("keydown",e=>{if(e.key==="Enter")saveTask()});
+
+/* ================= Modals / navigation / toast ================= */
+function showModal(id){$(id).classList.add("show")}
+function hideModal(id){$(id).classList.remove("show")}
+document.querySelectorAll(".modal-backdrop").forEach(m=>m.addEventListener("mousedown",e=>{if(e.target===m)hideModal(m.id)}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal-backdrop.show").forEach(m=>hideModal(m.id))});
+function go(view){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$(view).classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));if(view==="planner")renderPlanner();window.scrollTo({top:0,behavior:"smooth"})}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
+function toast(msg){let t=$("toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");t.style.cssText="position:fixed;bottom:82px;left:50%;transform:translateX(-50%);background:#e7e4ff;color:#15132b;padding:11px 16px;border-radius:11px;font-size:12px;font-weight:750;z-index:20;box-shadow:0 8px 30px #0008;max-width:calc(100vw - 30px)";document.body.appendChild(t)}t.textContent=msg;t.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display="none",2600)}
+
+/* ================= File upload + reading ================= */
+const LIBS={
+ pdf:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+ pdfWorker:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",
+ docx:"https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js",
+ ocr:"https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"};
+const loaded={};
+function loadScript(src){return loaded[src]||(loaded[src]=new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>{delete loaded[src];rej(new Error("Couldn't load the file reader. Check your internet connection and try again."))};document.head.appendChild(s)}))}
+const KIND={pdf:"pdf",docx:"docx",txt:"text",md:"text",csv:"text",png:"image",jpg:"image",jpeg:"image",webp:"image",gif:"image"};
+const MAX_MB=15;
+let files=[];
+const fmtSize=b=>b<1024?b+" B":b<1048576?(b/1024).toFixed(0)+" KB":(b/1048576).toFixed(1)+" MB";
+const wc=s=>(s.match(/\S+/g)||[]).length;
+function handleFiles(list){for(const file of list){const ext=(file.name.split(".").pop()||"").toLowerCase(),kind=KIND[ext];
+ const entry={id:Date.now()+Math.random(),name:file.name,ext,kind,size:file.size,status:"reading",text:""};
+ if(!kind){entry.status="error";entry.error=ext==="doc"?"Old .doc files aren't supported. Save it as .docx or PDF.":"Unsupported file type. Use PDF, DOCX, TXT, MD, or an image."}
+ else if(file.size>MAX_MB*1048576){entry.status="error";entry.error=`Too large (${fmtSize(file.size)}). Max ${MAX_MB} MB.`}
+ files.push(entry);if(entry.status==="reading")readFile(entry,file)}
+ renderFiles()}
+function update(entry,patch){if(!files.includes(entry))return;Object.assign(entry,patch);renderFiles()}
+async function readFile(entry,file){
+ try{let text="";
+  if(entry.kind==="text")text=await file.text();
+  else if(entry.kind==="pdf"){await loadScript(LIBS.pdf);pdfjsLib.GlobalWorkerOptions.workerSrc=LIBS.pdfWorker;
+   const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise,parts=[];
+   for(let i=1;i<=pdf.numPages;i++){update(entry,{progress:`Reading page ${i} of ${pdf.numPages}…`});const c=await(await pdf.getPage(i)).getTextContent();parts.push(c.items.map(it=>it.str+(it.hasEOL?"\n":" ")).join(""))}
+   text=parts.join("\n\n");if(!text.trim())throw new Error("No selectable text. This PDF may be scanned; upload the pages as images instead.")}
+  else if(entry.kind==="docx"){await loadScript(LIBS.docx);text=(await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()})).value;if(!text.trim())throw new Error("This document has no readable text.")}
+  else if(entry.kind==="image"){
+   entry.mediaType=file.type||"image/"+(entry.ext==="jpg"?"jpeg":entry.ext);
+   if(file.size<=3.7*1048576)entry.dataUrl=await new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=j;fr.readAsDataURL(file)});
+   try{await loadScript(LIBS.ocr);update(entry,{progress:"Reading text from image…"});
+    const r=await Tesseract.recognize(file,"eng",{logger:m=>{if(m.status==="recognizing text")update(entry,{progress:`Reading text ${Math.round(m.progress*100)}%`})}});text=r.data.text}
+   catch(e){entry.note=entry.dataUrl?"Couldn't read text on-device. Claude can still read the image when AI is connected.":"Couldn't read text from this image."}
+   if(!text.trim()&&!entry.dataUrl)throw new Error(entry.note||"No text found in this image.")}
+  update(entry,{status:"ready",text:text.replace(/\n{3,}/g,"\n\n").trim(),progress:""})}
+ catch(e){update(entry,{status:"error",error:e.message||String(e)})}}
+function removeFile(id){files=files.filter(f=>f.id!==id);renderFiles()}
+function renderFiles(){$("fileList").innerHTML=files.map(f=>{
+ const meta=f.status==="reading"?(f.progress||"Reading…"):f.status==="error"?f.error:f.text?`${fmtSize(f.size)} · ${wc(f.text).toLocaleString()} words ready`:`${fmtSize(f.size)} · ${f.note||"Ready"}`;
+ const prev=f.status==="ready"&&f.text?`<details class="fprev"><summary>Preview extracted text</summary><pre>${esc(f.text.slice(0,2000))}${f.text.length>2000?"\n…":""}</pre></details>`:"";
+ return `<div class="file-chip"><span class="ftype">${esc((f.ext||"?").toUpperCase())}</span><div class="finfo"><span class="fname" title="${esc(f.name)}">${esc(f.name)}</span><span class="fmeta ${f.status==="error"?"err":f.status==="ready"?"ok":""}">${esc(meta)}</span>${prev}</div><button type="button" class="x" onclick="removeFile(${f.id})" aria-label="Remove ${esc(f.name)}" title="Remove">×</button></div>`}).join("")}
+$("fileInput").addEventListener("change",e=>{handleFiles(e.target.files);e.target.value=""});
+(()=>{const wrap=$("notesWrap");let depth=0;const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes("Files");
+ wrap.addEventListener("dragenter",e=>{if(!hasFiles(e))return;e.preventDefault();depth++;wrap.classList.add("dragging")});
+ wrap.addEventListener("dragover",e=>{if(!hasFiles(e))return;e.preventDefault();e.dataTransfer.dropEffect="copy"});
+ wrap.addEventListener("dragleave",()=>{if(--depth<=0){depth=0;wrap.classList.remove("dragging")}});
+ wrap.addEventListener("drop",e=>{if(!hasFiles(e))return;e.preventDefault();depth=0;wrap.classList.remove("dragging");handleFiles(e.dataTransfer.files)});
+ // Stop the browser from opening a file dropped anywhere else on the page
+ window.addEventListener("dragover",e=>e.preventDefault());window.addEventListener("drop",e=>e.preventDefault())})();
+$("promptChips").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;$("studyInstruction").value=c.textContent;$("studyInstruction").focus()});
+
+/* ================= AI: built-in (server) → your own key (Gemini/Claude) → on-device tools ================= */
+// Built-in AI: when the site is hosted with the StudyPilot server function, every visitor gets AI
+// automatically. The Gemini key stays on the server and never reaches the browser.
+const AI_ENDPOINT="/api/ai";
+const PROVIDERS={gemini:{name:"Gemini",model:"gemini-2.5-flash",keyHint:"AIza...",keyLabel:"Google AI Studio API key"},
+ claude:{name:"Claude",model:"claude-sonnet-5-5",keyHint:"sk-ant-...",keyLabel:"Anthropic API key"}};
+let builtIn=null; // {model} when the server function answers
+const store={get:k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
+// Older version stored a Claude key under studypilot_ai_key
+if(store.get("studypilot_ai_key")&&!store.get("studypilot_ai_provider")){store.set("studypilot_ai_provider","claude")}
+const own=()=>{const p=store.get("studypilot_ai_provider");const key=store.get("studypilot_ai_key");return p&&key&&PROVIDERS[p]?{provider:p,key,model:store.get("studypilot_ai_model_"+p)||(p==="claude"&&store.get("studypilot_ai_model"))||PROVIDERS[p].model}:null};
+const aiMode=()=>own()?own().provider:builtIn?"builtin":"offline";
+async function detectBuiltIn(){if(!location.protocol.startsWith("http"))return;
+ try{const r=await fetch(AI_ENDPOINT,{method:"GET",headers:{accept:"application/json"}});if(r.ok){const d=await r.json();if(d&&d.ready){builtIn=d;renderAIStatus()}}}catch(e){}}
+function renderAIStatus(){const m=aiMode(),btn=`<button class="link-btn" onclick="openAI()">${m==="offline"?"Connect AI ↗":"AI settings"}</button>`;
+ const pill=m==="builtin"?`<span class="pill on">AI ready · Gemini</span>`:m==="offline"?`<span class="pill">Offline mode · on-device tools only</span>`:`<span class="pill on">${PROVIDERS[m].name} connected · your key</span>`;
+ $("aiStatus").innerHTML=pill+btn}
+function fillAIForm(){const p=$("apiProvider").value,info=PROVIDERS[p];
+ $("apiKeyLabel").textContent=info.keyLabel;$("apiKey").placeholder=info.keyHint;
+ $("apiKey").value=store.get("studypilot_ai_provider")===p?store.get("studypilot_ai_key"):"";
+ $("apiModel").placeholder=info.model;$("apiModel").value=store.get("studypilot_ai_model_"+p)||info.model;
+ $("apiKeyHelp").innerHTML=p==="gemini"?'Free key: sign in at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:#a99cff">aistudio.google.com/apikey</a> and click Create API key.':'Get a key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" style="color:#a99cff">console.anthropic.com</a> (prepaid credits required).'}
+function openAI(){$("aiBuiltInNote").hidden=!builtIn;$("apiProvider").value=store.get("studypilot_ai_provider")||"gemini";fillAIForm();showModal("aiModal");$("apiKey").focus()}
+function closeAI(){hideModal("aiModal")}
+function saveKey(){const p=$("apiProvider").value,k=$("apiKey").value.trim();
+ if(k&&p==="claude"&&!k.startsWith("sk-ant-")){toast("Anthropic keys start with sk-ant-.");return}
+ if(k&&p==="gemini"&&!/^AIza[\w-]{20,}$/.test(k)){toast("That doesn't look like a Google AI Studio key (it starts with AIza).");return}
+ if(k){store.set("studypilot_ai_provider",p);store.set("studypilot_ai_key",k)}
+ else if(store.get("studypilot_ai_provider")===p){store.set("studypilot_ai_provider","");store.set("studypilot_ai_key","")}
+ store.set("studypilot_ai_model_"+p,$("apiModel").value.trim()===PROVIDERS[p].model?"":$("apiModel").value.trim());
+ closeAI();renderAIStatus();toast(k?`${PROVIDERS[p].name} connected.`:builtIn?"Using StudyPilot's built-in AI.":"Using offline mode.")}
+function clearKey(){store.set("studypilot_ai_provider","");store.set("studypilot_ai_key","");closeAI();renderAIStatus();toast(builtIn?"Key removed. Using StudyPilot's built-in AI.":"Key removed. Using offline mode.")}
+$("apiProvider").addEventListener("change",fillAIForm);
+
+function composeMaterial(notes,fs){const parts=[];if(notes.trim())parts.push(notes.trim());fs.filter(f=>f.text).forEach(f=>parts.push(`--- From ${f.name}${f.kind==="image"?" (text read from image)":""} ---\n${f.text}`));return parts.join("\n\n")}
+function upcomingSummary(){return tasks.filter(t=>!t.done).sort(byWhen).slice(0,15).map(t=>`- ${t.title} (${t.subject}) — ${t.date?fmtDay(t.date)+" "+(t.date):"no date"}${t.time?" at "+fmtTime(t.time):""}`).join("\n")||"(no open tasks)"}
+
+async function runStudy(){
+ if(files.some(f=>f.status==="reading")){toast("Still reading your files. One sec.");return}
+ const notes=$("studyPrompt").value,ready=files.filter(f=>f.status==="ready"),instruction=$("studyInstruction").value.trim();
+ if(!notes.trim()&&!ready.length&&!instruction){toast("Add notes, a file, or a request first.");$("studyPrompt").focus();return}
+ await generate({instruction:instruction||"Make a clear study guide from these notes.",notes,files:ready,out:$("studyResponse"),btn:$("studyGo")})}
+// Overview copilot box
+async function askAI(inputId,responseId){const text=$(inputId).value.trim();if(!text){toast("Add a topic or question first.");$(inputId).focus();return}
+ await generate({instruction:text,notes:"",files:[],out:$(responseId),btn:document.querySelector(`[onclick^="askAI('${inputId}'"]`)})}
+
+// One provider-neutral request: system prompt + user text + optional images
+function buildRequest(instruction,material,fs){
+ const MAX=150000;let mat=material;if(mat.length>MAX)mat=mat.slice(0,MAX)+"\n\n[Material truncated: too long to send in one request]";
+ const images=fs.filter(f=>f.kind==="image"&&f.dataUrl).slice(0,5).map(f=>({mimeType:f.mediaType,data:f.dataUrl.split(",")[1]}));
+ const text=`${mat?`<materials>\n${mat}\n</materials>\n\n`:""}${images.length?"(Images of the student's material are attached.)\n\n":""}Student's request: ${instruction}`;
+ const system=`You are StudyPilot, a study assistant for high school and college students. Do exactly what the student asks. When materials are provided, base your answer on them and do not invent facts they don't support; if you add general knowledge, say so briefly. Write clearly with short headings (#) and numbered or bulleted lists. For multiple-choice questions, give options A–D and put the answer key at the end. Match any reading level the student asks for.
+Current local date/time: ${new Date().toLocaleString()} (${TZ}).
+Student's open tasks from their planner (use for planning requests):
+${upcomingSummary()}`;
+ return{system,text,images}}
+
+async function postJSON(url,headers,body,label){let res;
+ try{res=await fetch(url,{method:"POST",headers:{"content-type":"application/json",...headers},body:JSON.stringify(body)})}
+ catch(e){throw new Error(`Couldn't reach ${label}. Check your internet connection.`)}
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok){const msg=data?.error?.message||data?.error||`Request failed (${res.status}).`;
+  if(res.status===401||res.status===403||/API key not valid/i.test(msg))throw new Error(`${label} rejected the API key. Check it in AI settings.`);
+  if(res.status===429)throw new Error(`${label} is at its usage limit right now. Wait a minute and try again${label==="StudyPilot AI"?"":" (free tiers reset daily)"}.`);
+  throw new Error(typeof msg==="string"?msg:`Request failed (${res.status}).`)}
+ return data}
+async function callClaude(key,model,{system,text,images}){
+ const content=[...images.map(i=>({type:"image",source:{type:"base64",media_type:i.mimeType,data:i.data}})),{type:"text",text}];
+ const d=await postJSON("https://api.anthropic.com/v1/messages",{"x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},{model,max_tokens:4096,system,messages:[{role:"user",content}]},"Claude");
+ return(d.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n").trim()}
+function geminiBody({system,text,images}){return{systemInstruction:{parts:[{text:system}]},contents:[{role:"user",parts:[...images.map(i=>({inline_data:{mime_type:i.mimeType,data:i.data}})),{text}]}],generationConfig:{maxOutputTokens:4096}}}
+function geminiText(d){const c=d?.candidates?.[0];if(!c)throw new Error(d?.promptFeedback?.blockReason?`Gemini declined this request (${d.promptFeedback.blockReason}).`:"Gemini returned no answer. Try again.");return(c.content?.parts||[]).map(p=>p.text||"").join("").trim()}
+async function callGemini(key,model,req){
+ const d=await postJSON(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{"x-goog-api-key":key},geminiBody(req),"Gemini");
+ return geminiText(d)}
+async function callBuiltIn(req){const d=await postJSON(AI_ENDPOINT,{},req,"StudyPilot AI");return(d.text||"").trim()}
+
+async function generate({instruction,notes,files:fs,out,btn}){
+ const mode=aiMode(),material=composeMaterial(notes,fs);
+ const label=btn?btn.innerHTML:"";if(btn){btn.disabled=true;btn.innerHTML="Working…"}
+ showResponse(out,null,mode==="offline"?"Working on-device…":"Thinking…");
+ try{if(mode==="offline")showResponse(out,offline(instruction,material),"Offline",'Offline mode: built on your device from your own notes, with no AI. It can pull out key points, terms, flashcards and quiz questions, but it can\'t write new explanations. <button class="link-btn" onclick="openAI()">Connect AI</button> for full answers.');
+  else{const req=buildRequest(instruction,material,fs),o=own();
+   const text=mode==="builtin"?await callBuiltIn(req):mode==="gemini"?await callGemini(o.key,o.model,req):await callClaude(o.key,o.model,req);
+   showResponse(out,text||"(Empty response)",mode==="builtin"?"Gemini":PROVIDERS[mode].name)}}
+ catch(e){showResponse(out,e.message||String(e),"Error")}
+ finally{if(btn){btn.disabled=false;btn.innerHTML=label}}}
+
+function md(s){return esc(s).split("\n").map(l=>{let m;if((m=l.match(/^#{1,4}\s+(.*)$/)))return `<h4>${m[1]}</h4>`;l=l.replace(/^\s*[-*]\s+/,"• ");return l}).join("\n").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/<\/h4>\n/g,"</h4>")}
+function showResponse(out,text,source,note){out.style.display="block";
+ if(text===null){out.innerHTML=`<div class="resp-head"><span class="tag">${esc(source)}</span></div>`;return}
+ const tagCls=source==="Error"?"orange":source==="Offline"?"":"green";
+ out.innerHTML=`<div class="resp-head"><span class="tag ${tagCls}">${source==="Offline"?"OFFLINE MODE":esc(source.toUpperCase())}</span>${source==="Error"?"":'<button type="button">Copy</button>'}</div>${note?`<div class="resp-note">${note}</div>`:""}<div class="resp-body">${md(text)}</div>`;
+ const cb=out.querySelector(".resp-head button");if(cb)cb.onclick=()=>{navigator.clipboard?.writeText(text).then(()=>toast("Copied."),()=>toast("Couldn't copy. Select the text instead."))};
+ out.scrollIntoView({behavior:"smooth",block:"nearest"})}
+
+/* ---------- On-device study tools (no AI): extractive text analysis ---------- */
+const STOP=new Set("a an the and or but if then than so to of in on at by for with from into onto over under about as is are was were be been being it its this that these those there their they them he she his her we our you your i me my not no do does did done can could should would will may might must have has had also such which who whom what when where why how all any each more most other some very just only own same too both few many much one two three first second new used use using like include includes including called known etc e.g ie i.e between during before after above below up down out off again further once here because while through per via within without".split(" "));
+const tokens=s=>(s.toLowerCase().match(/[a-z][a-z'-]{2,}/g)||[]).filter(w=>!STOP.has(w));
+function splitSentences(text){return text.split(/\n+/).flatMap(line=>line.replace(/^\s*(?:[-*•▪◦]|\d+[.)])\s*/,"").split(/(?<=[.!?])\s+(?=[A-Z0-9"(])/)).map(s=>s.trim()).filter((s,i,a)=>s.split(/\s+/).length>=5&&s.length<=420&&a.indexOf(s)===i)}
+function freqMap(text){const f={};tokens(text).forEach(w=>f[w]=(f[w]||0)+1);return f}
+function topSentences(sents,f,n){return sents.map((s,i)=>{const t=tokens(s);return{s,i,score:t.reduce((a,w)=>a+(f[w]||0),0)/Math.sqrt(t.length||1)}}).sort((a,b)=>b.score-a.score).slice(0,n).sort((a,b)=>a.i-b.i).map(x=>x.s)}
+function definitions(text){const out=[],seen=new Set();const add=(term,def)=>{term=term.replace(/^(the|a|an)\s+/i,"").replace(/[*_#]/g,"").trim();def=def.trim().replace(/\s+/g," ");const k=term.toLowerCase();
+ if(!term||term.split(/\s+/).length>6||def.length<8||seen.has(k)||/^(this|that|it|they|there|he|she|we|you|i|these|those|which|what)$/i.test(term.split(" ")[0]))return;seen.add(k);out.push({term,def:def.replace(/[.;]\s*$/,"")})};
+ text.split(/\n+/).forEach(line=>{const l=line.replace(/^\s*(?:[-*•▪◦]|\d+[.)])\s*/,"");let m=l.match(/^([A-Za-z][\w\s()'\/-]{1,60}?)\s*(?::|—|–|\s-\s|=)\s*(.{8,})$/);if(m)return add(m[1],m[2]);
+  splitSentences(l).forEach(s=>{const n=s.match(/^((?:The |A |An )?[A-Za-z][\w'-]*(?:\s+[\w'-]+){0,4}?)\s+(?:is|are|refers to|means|is defined as|is called|describes)\s+(.{10,})$/);if(n)add(n[1],n[2])})});return out}
+function keywords(f,n){return Object.entries(f).filter(([w,c])=>c>=2&&w.length>3).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([w])=>w)}
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function clozeItems(sents,kws){const items=[],used=new Set();for(const s of sents){for(const k of kws){const re=new RegExp(`\\b${k}\\b`,"i");if(re.test(s)&&!used.has(s)){items.push({q:s.replace(new RegExp(`\\b${k}\\b`,"ig"),"_____"),a:k});used.add(s);break}}}return items}
+
+function offline(instruction,material){
+ const i=instruction.toLowerCase(),num=+((i.match(/\b(\d{1,3})\b/)||[])[1]||0);
+ if(!material.trim()){if(/plan|schedule|week|organi[sz]e|prioriti/.test(i))return planFromTasks([]);
+  return "There's no material to work from yet. Paste notes or upload a file, and offline mode can turn them into summaries, flashcards, and quiz questions.\n\nAnswering a question from scratch (like \"Explain cellular respiration\") needs a connected AI. Use Connect AI above."}
+ const f=freqMap(material),sents=splitSentences(material),defs=definitions(material),kws=keywords(f,40);
+ if(!sents.length&&!defs.length)return "Your material is too short to analyze. Add a few full sentences or a longer file.";
+ if(/flash ?cards?/.test(i))return flashcards(defs,sents,kws,num||15);
+ if(/multiple[- ]choice|mcq|quiz|questions?|test me|practice/.test(i))return mcq(defs,sents,kws,f,num||10);
+ if(/\bplan\b|schedule/.test(i))return planFromTasks(kws);
+ if(/summar|tl;?dr|short|key points|most important|main ideas|overview/.test(i))return `# Summary\n${topSentences(sents,f,num||Math.min(7,Math.max(3,Math.round(sents.length/6)))).map(s=>"- "+s).join("\n")}`;
+ if(/explain|simpl|like i'?m|eli5|grade|understand/.test(i))return `Rewriting this at a different reading level needs a connected AI. Here's the core of your notes to start from:\n\n# Main ideas\n${topSentences(sents,f,5).map(s=>"- "+s).join("\n")}${defs.length?`\n\n# Key terms\n${defs.slice(0,10).map(d=>`- **${d.term}**: ${d.def}`).join("\n")}`:""}`;
+ return guide(defs,sents,kws,f)}
+function flashcards(defs,sents,kws,n){const cards=defs.map(d=>({front:d.term,back:d.def}));
+ if(cards.length<n)clozeItems(topSentences(sents,freqMap(sents.join(" ")),n*2),kws).forEach(c=>cards.push({front:"Fill in the blank: "+c.q,back:c.a}));
+ const out=cards.slice(0,n);if(!out.length)return "Couldn't find terms or key sentences to turn into cards. Notes written as \"Term: definition\" work best offline.";
+ return `# Flashcards (${out.length})\n`+out.map((c,k)=>`**Card ${k+1}**\nFront: ${c.front}\nBack: ${c.back}`).join("\n\n")+(out.length<n?`\n\nYou asked for ${n}; your notes supported ${out.length} solid cards.`:"")}
+function mcq(defs,sents,kws,f,n){const qs=[];const pool=defs.map(d=>d.term);
+ if(defs.length>=4)shuffle(defs).forEach(d=>qs.push({q:`Which term matches this description: "${d.def}"?`,a:d.term,opts:[d.term,...shuffle(pool.filter(t=>t!==d.term)).slice(0,3)]}));
+ if(qs.length<n&&kws.length>=4)clozeItems(topSentences(sents,f,n*3),kws).forEach(c=>qs.push({q:`Fill in the blank: ${c.q}`,a:c.a,opts:[c.a,...shuffle(kws.filter(k=>k!==c.a)).slice(0,3)]}));
+ const out=qs.slice(0,n);if(!out.length)return "Your notes don't have enough distinct terms for multiple-choice questions offline. Add more material or connect AI.";
+ const L="ABCD",key=[];
+ const body=out.map((q,k)=>{const o=shuffle(q.opts);key.push(`${k+1}. ${L[o.indexOf(q.a)]}`);return `**${k+1}. ${q.q}**\n${o.map((x,j)=>`   ${L[j]}) ${x}`).join("\n")}`}).join("\n\n");
+ return `# Practice questions (${out.length})\n${body}\n\n# Answer key\n${key.join("   ")}`+(out.length<n?`\n\nYou asked for ${n}; your notes supported ${out.length} solid questions offline.`:"")}
+function guide(defs,sents,kws,f){const cl=clozeItems(topSentences(sents,f,12),kws).slice(0,5);
+ return `# Study guide\n\n# Big ideas\n${topSentences(sents,f,6).map(s=>"- "+s).join("\n")}\n\n# Key terms\n${defs.length?defs.slice(0,15).map(d=>`- **${d.term}**: ${d.def}`).join("\n"):kws.slice(0,12).map(k=>"- "+k).join("\n")}${cl.length?`\n\n# Self-check\n${cl.map((c,k)=>`${k+1}. ${c.q}`).join("\n")}\n\nAnswers: ${cl.map((c,k)=>`${k+1}) ${c.a}`).join("  ")}`:""}`}
+function planFromTasks(kws){const open=tasks.filter(t=>!t.done&&t.date).sort(byWhen),t=todayStr(),late=open.filter(x=>x.date<t),soon=open.filter(x=>x.date>=t).slice(0,10);
+ if(!open.length)return "Your planner has no open tasks with dates. Add some with “＋ Add task” and I'll lay them out in order.";
+ const byDay={};soon.forEach(x=>(byDay[x.date]=byDay[x.date]||[]).push(x));
+ return `# Your plan (from your planner)\n${late.length?`\n# Catch up first\n${late.map(x=>`- ${x.title} (${x.subject}), was due ${fmtDay(x.date)}`).join("\n")}\n`:""}${Object.entries(byDay).map(([d,l])=>`\n# ${fmtDay(d)}\n${l.map(x=>`- ${x.time?fmtTime(x.time)+": ":""}${x.title} (${x.subject})`).join("\n")}`).join("\n")}${kws.length?`\n\n# Topics to focus on in your notes\n${kws.slice(0,8).join(", ")}`:""}\n\nTip: work in 25-minute focus blocks with short breaks, and end each session by testing yourself without notes.`}
+
+/* ================= Init ================= */
+$("tzNote").textContent=TZ?`Times use your device's time zone (${TZ}).`:"Times use your device's time zone.";
+const now=new Date();$("dateLabel").textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}).toUpperCase()+" · YOUR SPACE, YOUR PACE";const hour=now.getHours();$("greeting").textContent=hour<12?"Good morning. Let's make today count.":hour<18?"Good afternoon. You're right on time.":"Good evening. Let's wrap up strong.";
+renderAIStatus();render();detectBuiltIn();
+// Keep "Today" correct if the page stays open past midnight
+let lastDay=todayStr();setInterval(()=>{if(todayStr()!==lastDay){if(selectedDay===lastDay)selectedDay=todayStr();lastDay=todayStr();render()}},60000);
+</script>
+</body></html>
