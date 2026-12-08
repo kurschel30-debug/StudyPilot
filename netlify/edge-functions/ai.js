@@ -56,6 +56,7 @@ export default async (request, context) => {
   // Try the main model, retry briefly when Google is busy, then fall back to other free models.
   const models = [...new Set([model, ...FALLBACK_MODELS])];
   let res, data = {};
+  const tried = [];
   outer: for (const m of models) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
@@ -69,6 +70,7 @@ export default async (request, context) => {
         continue;
       }
       data = await res.json().catch(() => ({}));
+      tried.push(`${m}:${res.status}`);
       if (res.ok) break outer;
       const busy = res.status === 503 || res.status === 500;
       if (busy && attempt === 0) { await new Promise((r) => setTimeout(r, 1200)); continue; }
@@ -79,12 +81,12 @@ export default async (request, context) => {
   if (!res) return json({ error: "Couldn't reach Gemini. Try again in a moment." }, 502);
   if (!res.ok) {
     if (res.status === 429) return json({ error: "The free AI quota is used up for now. Try again later." }, 429);
-    if (res.status === 503 || res.status === 500) return json({ error: "Google's free AI servers are very busy right now. Try again in a minute." }, 503);
+    if (res.status === 503 || res.status === 500) return json({ error: `Google's free AI servers are very busy right now. Try again in a minute. (Tried ${tried.join(", ")})` }, 503);
     console.log("Gemini error", res.status, data?.error?.message);
     const detail = String(data?.error?.message || "").replace(/AIza[\w-]{20,}|AQ\.[\w.-]{10,}/g, "[key]").slice(0, 300);
     const hint = res.status === 400 || res.status === 401 || res.status === 403
       ? " Check that GEMINI_API_KEY is a valid key from aistudio.google.com/apikey." : "";
-    return json({ error: `Gemini error ${res.status}: ${(detail || "no details").replace(/\.+$/, "")}.${hint}` }, 502);
+    return json({ error: `(Tried ${tried.join(", ")}) Gemini error ${res.status}: ${(detail || "no details").replace(/\.+$/, "")}.${hint}` }, 502);
   }
   const cand = data?.candidates?.[0];
   if (!cand) return json({ error: data?.promptFeedback?.blockReason ? "Gemini declined this request." : "Gemini returned no answer. Try again." }, 502);
