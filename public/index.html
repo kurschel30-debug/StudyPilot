@@ -378,7 +378,7 @@ async function postJSON(url,headers,body,label){let res;
  const data=await res.json().catch(()=>({}));
  if(!res.ok){const msg=data?.error?.message||data?.error||`Request failed (${res.status}).`;
   if(res.status===401||res.status===403||/API key not valid/i.test(msg))throw new Error(`${label} rejected the API key. Check it in AI settings.`);
-  if(res.status===429)throw new Error(`${label} is at its usage limit right now. Wait a minute and try again${label==="StudyPilot AI"?"":" (free tiers reset daily)"}.`);
+  if(res.status===503||res.status===429){const e=new Error(res.status===429?`${label} is at its usage limit right now. Wait a minute and try again${label==="StudyPilot AI"?"":" (free tiers reset daily)"}.`:msg);e.busy=true;throw e}
   throw new Error(typeof msg==="string"?msg:`Request failed (${res.status}).`)}
  return data}
 async function callClaude(key,model,{system,text,images}){
@@ -400,7 +400,10 @@ async function generate({instruction,notes,files:fs,out,btn}){
   else{const req=buildRequest(instruction,material,fs),o=own();
    const text=mode==="builtin"?await callBuiltIn(req):mode==="gemini"?await callGemini(o.key,o.model,req):await callClaude(o.key,o.model,req);
    showResponse(out,text||"(Empty response)",mode==="builtin"?"Gemini":PROVIDERS[mode].name)}}
- catch(e){showResponse(out,e.message||String(e),"Error")}
+ catch(e){
+  if(e.busy&&(material.trim()||/plan|schedule|week|organi[sz]e|prioriti/i.test(instruction)))
+   showResponse(out,offline(instruction,material),"Offline",`The AI is busy right now (${esc(e.message.replace(/\s*\(Tried.*\)$/,""))}), so here's what StudyPilot could build on your device from your notes. Try Generate again in a minute for the full AI answer.`);
+  else showResponse(out,e.message||String(e),"Error")}
  finally{if(btn){btn.disabled=false;btn.innerHTML=label}}}
 
 function md(s){return esc(s).split("\n").map(l=>{let m;if((m=l.match(/^#{1,4}\s+(.*)$/)))return `<h4>${m[1]}</h4>`;l=l.replace(/^\s*[-*]\s+/,"• ");return l}).join("\n").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/<\/h4>\n/g,"</h4>")}
