@@ -2,5 +2,7 @@
   "name": "studypilot",
   "main": "worker.js",
   "compatibility_date": "2025-06-01",
-  "assets": { "directory": "./public", "binding": "ASSETS" }
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // Keep variables set in the Cloudflare dashboard (e.g. GEMINI_API_KEY) when deploying from GitHub
+  "keep_vars": true
 }
