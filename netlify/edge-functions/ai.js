@@ -1,6 +1,6 @@
 // StudyPilot built-in AI: forwards study requests to Google Gemini.
 // The API key lives in the Netlify environment variable GEMINI_API_KEY and never reaches the browser.
-// Optional: GEMINI_MODEL (default gemini-2.5-flash).
+// Optional: GEMINI_MODEL (default gemini-3.5-flash-lite).
 
 const MAX_BODY = 5_500_000;      // bytes; keeps requests within sane limits
 const MAX_TEXT = 160_000;        // characters of notes per request
@@ -22,7 +22,7 @@ function rateLimited(ip) {
 
 export default async (request, context) => {
   const key = Netlify.env.get("GEMINI_API_KEY");
-  const model = Netlify.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
+  const model = Netlify.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
 
   if (request.method === "GET") return json({ ready: Boolean(key), provider: "gemini", model });
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -69,7 +69,7 @@ export default async (request, context) => {
     const detail = String(data?.error?.message || "").replace(/AIza[\w-]{20,}|AQ\.[\w.-]{10,}/g, "[key]").slice(0, 300);
     const hint = res.status === 400 || res.status === 401 || res.status === 403
       ? " Check that GEMINI_API_KEY is a valid key from aistudio.google.com/apikey." : "";
-    return json({ error: `Gemini error ${res.status}: ${detail || "no details"}.${hint}` }, 502);
+    return json({ error: `Gemini error ${res.status}: ${(detail || "no details").replace(/\.+$/, "")}.${hint}` }, 502);
   }
   const cand = data?.candidates?.[0];
   if (!cand) return json({ error: data?.promptFeedback?.blockReason ? "Gemini declined this request." : "Gemini returned no answer. Try again." }, 502);

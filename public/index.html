@@ -319,7 +319,7 @@ $("promptChips").addEventListener("click",e=>{const c=e.target.closest(".chip");
 // Built-in AI: when the site is hosted with the StudyPilot server function, every visitor gets AI
 // automatically. The Gemini key stays on the server and never reaches the browser.
 const AI_ENDPOINT="/api/ai";
-const PROVIDERS={gemini:{name:"Gemini",model:"gemini-2.5-flash",keyHint:"AIza...",keyLabel:"Google AI Studio API key"},
+const PROVIDERS={gemini:{name:"Gemini",model:"gemini-3.5-flash-lite",keyHint:"AIza...",keyLabel:"Google AI Studio API key"},
  claude:{name:"Claude",model:"claude-sonnet-5-5",keyHint:"sk-ant-...",keyLabel:"Anthropic API key"}};
 let builtIn=null; // {model} when the server function answers
 const store={get:k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};

@@ -17,6 +17,6 @@ Works on **Cloudflare Pages** (recommended, free) or Netlify.
 ### Netlify
 - `public/index.html` — the whole front end (no build step).
 - `netlify/edge-functions/ai.js` — built-in AI endpoint at `/api/ai`; forwards requests to Google Gemini so visitors never need a key.
-- Set the environment variable **`GEMINI_API_KEY`** (Functions scope) in Netlify, then redeploy. Optional: `GEMINI_MODEL` (default `gemini-2.5-flash`).
+- Set the environment variable **`GEMINI_API_KEY`** (Functions scope) in Netlify, then redeploy. Optional: `GEMINI_MODEL` (default `gemini-3.5-flash-lite`).
 
 Never commit API keys to this repo.
