@@ -4,5 +4,9 @@
   "compatibility_date": "2025-06-01",
   "assets": { "directory": "./public", "binding": "ASSETS" },
   // Keep variables set in the Cloudflare dashboard (e.g. GEMINI_API_KEY) when deploying from GitHub
-  "keep_vars": true
+  "keep_vars": true,
+  // Accounts database (Cloudflare D1)
+  "d1_databases": [
+    { "binding": "DB", "database_name": "studypilot", "database_id": "13053782-825e-4bcd-9f1f-fc018e952811" }
+  ]
 }
