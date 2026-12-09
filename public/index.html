@@ -40,6 +40,9 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;color:i
 .gate-foot button{background:transparent;color:#a99cff;font-weight:700;font-size:11px;padding:0}
 .profile .avatar{cursor:pointer;border:0}
 @media(max-width:600px){.plan-grid{grid-template-columns:1fr}.gate-card{padding:22px}}
+.field-hint{font-size:11px;color:var(--muted);margin-top:-2px;min-height:15px}.field-hint.ok{color:#7ce4b9}.field-hint.bad{color:#ff9b9b}
+.at-wrap{position:relative}.at-wrap span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#7c879d;font-size:14px;pointer-events:none}.at-wrap input{padding-left:26px!important}
+[hidden]{display:none!important}
 /* ---- Brand ---- */
 .wordmark{display:block;height:24px;width:auto;margin-bottom:6px}
 .brand .logo{display:none}
@@ -175,12 +178,23 @@ input[type=date],input[type=time]{color-scheme:dark}
   <p class="gate-sub" id="authSub">Create your free account to get started.</p>
   <div class="gate-tabs" role="tablist"><button type="button" class="active" id="tabSignup" onclick="setAuthMode('signup')">Create account</button><button type="button" id="tabLogin" onclick="setAuthMode('login')">Sign in</button></div>
   <form id="authForm" novalidate>
-   <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@school.edu" required></div>
+   <div class="field" id="usernameField"><label for="authUsername">Username</label><div class="at-wrap"><span>@</span><input id="authUsername" autocomplete="username" placeholder="your_name" maxlength="20" spellcheck="false" autocapitalize="off"></div><div class="field-hint" id="usernameHint">3–20 letters, numbers, underscores, or periods.</div></div>
+   <div class="field"><label for="authEmail" id="authEmailLabel">Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@school.edu" required></div>
    <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters" required></div>
    <div class="gate-error" id="authError" role="alert"></div>
    <button class="primary full" type="submit" id="authSubmit">Create account</button>
   </form>
   <div id="googleWrap" hidden><div class="or">or</div><a class="google-btn" href="/api/auth/google"><span class="g">G</span>Continue with Google</a></div>
+ </div>
+ <div class="gate-card" id="usernameCard" hidden>
+  <img class="wordmark gate-logo" alt="StudyPilot">
+  <p class="gate-sub">Choose a username for your account.</p>
+  <form id="usernameForm" novalidate>
+   <div class="field"><label for="pickUsername">Username</label><div class="at-wrap"><span>@</span><input id="pickUsername" placeholder="your_name" maxlength="20" spellcheck="false" autocapitalize="off" autocomplete="username"></div><div class="field-hint" id="pickHint">3–20 letters, numbers, underscores, or periods.</div></div>
+   <div class="gate-error" id="pickError" role="alert"></div>
+   <button class="primary full" type="submit" id="pickSubmit">Save username</button>
+  </form>
+  <div class="gate-foot">Signed in as <span id="pickEmail"></span> · <button type="button" onclick="signOut()">Sign out</button></div>
  </div>
  <div class="gate-card wide" id="planCard" hidden>
   <img class="wordmark gate-logo" alt="StudyPilot">
@@ -525,16 +539,19 @@ const cacheKey=()=>account?`studypilot_tasks_u_${account.id}`:KEY;
 const PLAN_LABEL={free:"Free plan",pro_waitlist:"Pro waitlist",none:"Free plan"};
 async function api(path,opts={}){const res=await fetch(path,{credentials:"same-origin",...opts,headers:{"content-type":"application/json",...(opts.headers||{})}});
  const data=await res.json().catch(()=>({}));if(!res.ok){const e=new Error(data.error||`Request failed (${res.status}).`);e.status=res.status;throw e}return data}
-function gateShow(card){$("gate").classList.add("show");["gateLoading","authCard","planCard"].forEach(id=>$(id).hidden=id!==card)}
+function gateShow(card){$("gate").classList.add("show");["gateLoading","authCard","usernameCard","planCard"].forEach(id=>$(id).hidden=id!==card)}
 function gateHide(){$("gate").classList.remove("show")}
 function setAuthMode(m){authMode=m;$("tabSignup").classList.toggle("active",m==="signup");$("tabLogin").classList.toggle("active",m==="login");
  $("authSubmit").textContent=m==="signup"?"Create account":"Sign in";$("authSub").textContent=m==="signup"?"Create your free account to get started.":"Welcome back. Sign in to your account.";
- $("authPassword").autocomplete=m==="signup"?"new-password":"current-password";$("authError").textContent=""}
-$("authForm").addEventListener("submit",async e=>{e.preventDefault();const email=$("authEmail").value.trim(),password=$("authPassword").value;
- if(!email||!password){$("authError").textContent="Enter your email and password.";return}
+ $("authPassword").autocomplete=m==="signup"?"new-password":"current-password";$("authError").textContent="";
+ $("usernameField").hidden=m!=="signup";const em=$("authEmail");em.type=m==="signup"?"email":"text";em.autocomplete=m==="signup"?"email":"username";
+ em.placeholder=m==="signup"?"you@school.edu":"Email or username";$("authEmailLabel").textContent=m==="signup"?"Email":"Email or username"}
+$("authForm").addEventListener("submit",async e=>{e.preventDefault();const email=$("authEmail").value.trim(),password=$("authPassword").value,username=$("authUsername").value.trim();
+ if(authMode==="signup"){const p=usernameProblem(username);if(p){$("authError").textContent=p;$("authUsername").focus();return}}
+ if(!email||!password){$("authError").textContent=authMode==="signup"?"Enter your email and password.":"Enter your email or username and password.";return}
  if(authMode==="signup"&&password.length<8){$("authError").textContent="Use a password with at least 8 characters.";return}
  const btn=$("authSubmit"),label=btn.textContent;btn.disabled=true;btn.textContent=authMode==="signup"?"Creating account…":"Signing in…";$("authError").textContent="";
- try{const d=await api(authMode==="signup"?"/api/auth/signup":"/api/auth/login",{method:"POST",body:JSON.stringify({email,password})});$("authPassword").value="";await afterLogin(d.user,authMode==="signup")}
+ try{const d=await api(authMode==="signup"?"/api/auth/signup":"/api/auth/login",{method:"POST",body:JSON.stringify({email,password,username})});$("authPassword").value="";await afterLogin(d.user,authMode==="signup")}
  catch(err){$("authError").textContent=err.message}finally{btn.disabled=false;btn.textContent=label}});
 async function afterLogin(user,isNew){account=user;
  try{const d=await api("/api/data");
@@ -544,13 +561,29 @@ async function afterLogin(user,isNew){account=user;
  catch(e){try{const c=JSON.parse(localStorage.getItem(cacheKey())||"null");if(Array.isArray(c))tasks=c}catch(_){}toast("Couldn't load your saved tasks. Showing this device's copy.")}
  try{localStorage.setItem(cacheKey(),JSON.stringify(tasks))}catch(e){}
  updateProfile();render();
- if(account.plan==="none")showPlans(true);else{gateHide();if(isNew===false)toast(`Signed in as ${account.email}.`)}}
-function updateProfile(){if(!account)return;$("profileName").textContent=account.email;$("profilePlan").textContent=PLAN_LABEL[account.plan]||"Free plan";
- $("avatar").textContent=(account.email[0]||"S").toUpperCase();$("upgradeBox").hidden=account.plan==="pro_waitlist"}
+ if(!account.username)showUsernamePick();else if(account.plan==="none")showPlans(true);else{gateHide();if(isNew===false)toast(`Signed in as ${account.email}.`)}}
+function updateProfile(){if(!account)return;$("profileName").textContent=account.username?"@"+account.username:account.email;$("profileName").title=account.email;$("profilePlan").textContent=PLAN_LABEL[account.plan]||"Free plan";
+ $("avatar").textContent=((account.username||account.email)[0]||"S").toUpperCase();$("upgradeBox").hidden=account.plan==="pro_waitlist"}
 function showPlans(first){if(!account){if(location.protocol.startsWith("http"))gateShow("authCard");else toast("Accounts work on the hosted site.");return}
  $("planSub").textContent=first?"You're in! Pick how you want to use StudyPilot.":account.plan==="pro_waitlist"?"You're on the Pro waitlist. We'll let you know when it launches.":"Upgrade whenever you're ready.";
- $("planEmail").textContent=account.email;$("proBtn").textContent=account.plan==="pro_waitlist"?"On the waitlist ✓":"Get Pro";$("proBtn").disabled=account.plan==="pro_waitlist";
+ $("planEmail").textContent=account.username?"@"+account.username:account.email;$("proBtn").textContent=account.plan==="pro_waitlist"?"On the waitlist ✓":"Get Pro";$("proBtn").disabled=account.plan==="pro_waitlist";
  $("freeBtn").textContent=first?"Continue free":"Back to StudyPilot";gateShow("planCard")}
+function usernameProblem(u){if(!/^[A-Za-z0-9_.]{3,20}$/.test(u))return "Usernames are 3–20 characters: letters, numbers, underscores, or periods.";
+ if(/^[._]|[._]$|\.\./.test(u))return "Usernames can't start or end with a period or underscore, or have two periods in a row.";return null}
+function liveUsernameCheck(input,hint){let t=null;input.addEventListener("input",()=>{clearTimeout(t);const u=input.value.trim();
+  if(!u){hint.className="field-hint";hint.textContent="3–20 letters, numbers, underscores, or periods.";return}
+  const p=usernameProblem(u);if(p){hint.className="field-hint bad";hint.textContent=p;return}
+  hint.className="field-hint";hint.textContent="Checking…";
+  t=setTimeout(async()=>{try{const d=await api("/api/auth/username-available?u="+encodeURIComponent(u));if(input.value.trim()!==u)return;
+   hint.className="field-hint "+(d.available?"ok":"bad");hint.textContent=d.available?`@${u} is available`:(d.reason||`@${u} is taken`)}catch(e){hint.className="field-hint";hint.textContent=""}},350)})}
+liveUsernameCheck($("authUsername"),$("usernameHint"));liveUsernameCheck($("pickUsername"),$("pickHint"));
+$("authUsername").addEventListener("input",()=>{$("authError").textContent=""});$("pickUsername").addEventListener("input",()=>{$("pickError").textContent=""});
+function showUsernamePick(){$("pickEmail").textContent=account.email;$("pickError").textContent="";gateShow("usernameCard");setTimeout(()=>$("pickUsername").focus(),50)}
+$("usernameForm").addEventListener("submit",async e=>{e.preventDefault();const u=$("pickUsername").value.trim(),p=usernameProblem(u);if(p){$("pickError").textContent=p;return}
+ const btn=$("pickSubmit");btn.disabled=true;btn.textContent="Saving…";$("pickError").textContent="";
+ try{const d=await api("/api/account/username",{method:"POST",body:JSON.stringify({username:u})});account.username=d.user.username;updateProfile();
+  if(account.plan==="none")showPlans(true);else{gateHide();toast(`Username set: @${account.username}`)}}
+ catch(err){$("pickError").textContent=err.message}finally{btn.disabled=false;btn.textContent="Save username"}});
 async function choosePlan(choice){if(!account)return;
  if(choice==="free"&&account.plan!=="none"){gateHide();return}
  const btn=choice==="pro"?$("proBtn"):$("freeBtn"),label=btn.textContent;btn.disabled=true;btn.textContent="Saving…";

@@ -28,6 +28,12 @@ async function ensureSchema(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS user_data (
       user_id TEXT PRIMARY KEY, tasks TEXT NOT NULL, updated_at INTEGER NOT NULL)`),
   ]);
+  // Add username column to databases created before usernames existed
+  const cols = await db.prepare("PRAGMA table_info(users)").all();
+  if (!cols.results.some((c) => c.name === "username")) {
+    await db.prepare("ALTER TABLE users ADD COLUMN username TEXT").run();
+  }
+  await db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS users_username ON users (username COLLATE NOCASE)").run();
   schemaReady = true;
 }
 
@@ -62,10 +68,10 @@ async function currentUser(db, request) {
   const token = getCookie(request, SESSION_COOKIE);
   if (!token) return null;
   return await db.prepare(
-    "SELECT u.id, u.email, u.plan, u.google_sub FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?"
+    "SELECT u.id, u.email, u.username, u.plan, u.google_sub FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?"
   ).bind(await sha256(token), Date.now()).first();
 }
-const publicUser = (u) => ({ id: u.id, email: u.email, plan: u.plan, google: Boolean(u.google_sub) });
+const publicUser = (u) => ({ id: u.id, email: u.email, username: u.username || null, plan: u.plan, google: Boolean(u.google_sub) });
 
 function sameOrigin(request) {
   const origin = request.headers.get("origin");
@@ -77,6 +83,17 @@ function throttled(ip) {
   recent.push(now); loginHits.set(ip, recent);
   if (loginHits.size > 5000) loginHits.clear();
   return recent.length > 15;
+}
+const USERNAME_RE = /^[A-Za-z0-9_.]{3,20}$/;
+const RESERVED = new Set(["admin", "administrator", "studypilot", "support", "help", "root", "system", "moderator", "staff", "official"]);
+function usernameProblem(u) {
+  if (!USERNAME_RE.test(u)) return "Usernames are 3–20 characters: letters, numbers, underscores, or periods.";
+  if (/^[._]|[._]$|\.\./.test(u)) return "Usernames can't start or end with a period or underscore, or have two periods in a row.";
+  if (RESERVED.has(u.toLowerCase())) return "That username is reserved. Try another.";
+  return null;
+}
+async function usernameTaken(db, u, exceptId = "") {
+  return Boolean(await db.prepare("SELECT id FROM users WHERE username = ? COLLATE NOCASE AND id != ?").bind(u, exceptId).first());
 }
 const validEmail = (e) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(e);
 
@@ -96,14 +113,26 @@ export async function handleAccount(request, env) {
     return json({ user: user ? publicUser(user) : null, googleEnabled: googleOn });
   }
 
+  // ---- Username availability (for the sign-up form) ----
+  if (path === "/api/auth/username-available" && request.method === "GET") {
+    const u = String(url.searchParams.get("u") || "").trim();
+    const problem = usernameProblem(u);
+    if (problem) return json({ available: false, reason: problem });
+    return json({ available: !(await usernameTaken(db, u)), reason: null });
+  }
+
   // ---- Sign up / sign in ----
   if ((path === "/api/auth/signup" || path === "/api/auth/login") && request.method === "POST") {
     if (throttled(request.headers.get("cf-connecting-ip") || "unknown")) return json({ error: "Too many attempts. Wait a few minutes and try again." }, 429);
     let body; try { body = await request.json(); } catch { return json({ error: "Invalid request." }, 400); }
     const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
-    if (!validEmail(email)) return json({ error: "Enter a valid email address." }, 400);
     if (path === "/api/auth/signup") {
+      if (!validEmail(email)) return json({ error: "Enter a valid email address." }, 400);
+      const username = String(body.username || "").trim();
+      const problem = usernameProblem(username);
+      if (problem) return json({ error: problem }, 400);
+      if (await usernameTaken(db, username)) return json({ error: "That username is taken. Try another." }, 409);
       if (password.length < 8) return json({ error: "Use a password with at least 8 characters." }, 400);
       if (password.length > 200) return json({ error: "That password is too long." }, 400);
       const existing = await db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
@@ -111,16 +140,21 @@ export async function handleAccount(request, env) {
       const iters = Math.min(100000, Math.max(10000, Number(env.PBKDF2_ITERATIONS) || 25000));
       const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
       const id = crypto.randomUUID();
-      await db.prepare("INSERT INTO users (id, email, pass_hash, salt, iters, plan, created_at) VALUES (?, ?, ?, ?, ?, 'none', ?)")
-        .bind(id, email, await hashPassword(password, salt, iters), salt, iters, Date.now()).run();
-      return json({ user: { id, email, plan: "none", google: false } }, 200, { "set-cookie": await createSession(db, id) });
+      await db.prepare("INSERT INTO users (id, email, username, pass_hash, salt, iters, plan, created_at) VALUES (?, ?, ?, ?, ?, ?, 'none', ?)")
+        .bind(id, email, username, await hashPassword(password, salt, iters), salt, iters, Date.now()).run();
+      return json({ user: { id, email, username, plan: "none", google: false } }, 200, { "set-cookie": await createSession(db, id) });
     }
-    const user = await db.prepare("SELECT * FROM users WHERE email = ?").bind(email).first();
+    // Sign in with either email or username
+    const ident = String(body.email || "").trim();
+    if (!ident) return json({ error: "Enter your email or username." }, 400);
+    const user = ident.includes("@")
+      ? await db.prepare("SELECT * FROM users WHERE email = ?").bind(ident.toLowerCase()).first()
+      : await db.prepare("SELECT * FROM users WHERE username = ? COLLATE NOCASE").bind(ident).first();
     if (!user || !user.pass_hash) {
-      return json({ error: user ? "This account uses Google sign-in. Use “Continue with Google.”" : "Wrong email or password." }, 401);
+      return json({ error: user ? "This account uses Google sign-in. Use “Continue with Google.”" : "Wrong email, username, or password." }, 401);
     }
     const hash = await hashPassword(password, user.salt, user.iters);
-    if (!safeEqual(hash, user.pass_hash)) return json({ error: "Wrong email or password." }, 401);
+    if (!safeEqual(hash, user.pass_hash)) return json({ error: "Wrong email, username, or password." }, 401);
     return json({ user: publicUser(user) }, 200, { "set-cookie": await createSession(db, user.id) });
   }
 
@@ -179,6 +213,17 @@ export async function handleAccount(request, env) {
   // ---- Everything below needs a signed-in user ----
   const user = await currentUser(db, request);
   if (!user) return json({ error: "Please sign in." }, 401);
+
+  if (path === "/api/account/username" && request.method === "POST") {
+    let body; try { body = await request.json(); } catch { return json({ error: "Invalid request." }, 400); }
+    const username = String(body.username || "").trim();
+    const problem = usernameProblem(username);
+    if (problem) return json({ error: problem }, 400);
+    if (await usernameTaken(db, username, user.id)) return json({ error: "That username is taken. Try another." }, 409);
+    try { await db.prepare("UPDATE users SET username = ? WHERE id = ?").bind(username, user.id).run(); }
+    catch { return json({ error: "That username is taken. Try another." }, 409); }
+    return json({ user: { ...publicUser(user), username } });
+  }
 
   if (path === "/api/account/plan" && request.method === "POST") {
     let body; try { body = await request.json(); } catch { return json({ error: "Invalid request." }, 400); }
