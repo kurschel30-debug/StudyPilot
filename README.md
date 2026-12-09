@@ -20,3 +20,9 @@ Works on **Cloudflare Pages** (recommended, free) or Netlify.
 - Set the environment variable **`GEMINI_API_KEY`** (Functions scope) in Netlify, then redeploy. Optional: `GEMINI_MODEL` (default `gemini-3.5-flash-lite`).
 
 Never commit API keys to this repo.
+
+## Accounts (sign up / sign in / plans)
+- `auth.js`: email + password accounts (salted PBKDF2 hashes), 30-day session cookies, per-user task sync, Pro-waitlist / Free plan choice.
+- Needs a Cloudflare **D1** database bound as `DB` in `wrangler.jsonc`. Tables are created automatically.
+- Until a database is connected, the site runs without accounts (no sign-in screen).
+- Optional Google sign-in: add secrets `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (OAuth client, redirect URI `https://<your-site>/api/auth/google/callback`).
